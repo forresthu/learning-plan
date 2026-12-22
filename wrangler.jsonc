@@ -1,0 +1,30 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "learning-plan",
+  "main": "worker/index.ts",
+  "compatibility_date": "2025-09-01",
+  "observability": { "enabled": true },
+
+  // The React SPA (built by Vite) is served as static assets.
+  // Requests under /api and /auth always go to the Worker first.
+  "assets": {
+    "directory": "./dist/client",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api/*", "/auth/*"]
+  },
+
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "learning-plan",
+      "database_id": "25c32ce1-7367-475f-8c22-608e8f968f10",
+      "migrations_dir": "migrations"
+    }
+  ],
+
+  // Weekly Drive backups: Mondays 07:00 UTC (skipped when nothing changed).
+  "triggers": { "crons": ["0 7 * * 1"] },
+  "vars": {
+    "APP_NAME": "Learning Plan"
+  }
+}

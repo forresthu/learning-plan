@@ -1,0 +1,14 @@
+# Copy to .dev.vars for local development (never commit .dev.vars).
+APP_ORIGIN=http://localhost:5173
+GOOGLE_CLIENT_ID=xxxxxxxx.apps.googleusercontent.com
+GOOGLE_CLIENT_SECRET=GOCSPX-xxxxxxxx
+ALLOWED_EMAILS=you@gmail.com
+# 32 random bytes, base64: openssl rand -base64 32
+APP_SECRET=
+
+# Optional: browser API key for the Google Picker ("From Drive" button). See docs/google-oauth-setup.md step 6.
+# GOOGLE_API_KEY=
+
+# Optional: Cloudflare Access check. See docs/cloudflare-access.md. Leave unset locally.
+# ACCESS_TEAM_DOMAIN=
+# ACCESS_AUD=

@@ -1,0 +1,49 @@
+@import "tailwindcss";
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+/* FullCalendar theme (calendar page) */
+.lp-calendar .fc {
+  --fc-border-color: #e2e8f0;
+  --fc-today-bg-color: #eef2ff;
+  --fc-neutral-bg-color: #f8fafc;
+  --fc-page-bg-color: #fff;
+  --fc-list-event-hover-bg-color: #f1f5f9;
+  --fc-event-border-color: transparent;
+  font-size: 0.875rem;
+}
+.lp-calendar .fc .fc-scrollgrid { border-radius: 0.5rem; overflow: hidden; }
+.lp-calendar .fc .fc-col-header-cell-cushion { padding: 6px 4px; font-weight: 500; color: #475569; }
+.lp-calendar .fc .fc-daygrid-day-number { color: #334155; padding: 4px 6px; }
+.lp-calendar .fc .fc-day-today .fc-daygrid-day-number {
+  background: #4f46e5; color: #fff; border-radius: 9999px; min-width: 1.6em; text-align: center; margin: 2px;
+}
+.lp-calendar .fc .fc-daygrid-event {
+  border-width: 0 0 0 3px; border-radius: 4px; padding: 1px 4px; margin-top: 2px; cursor: pointer;
+}
+.lp-calendar .fc .fc-daygrid-day-frame { min-height: 4.5rem; }
+.lp-calendar .fc-event.is-done { opacity: 0.55; text-decoration: line-through; }
+.lp-calendar .fc-event.is-skipped { opacity: 0.45; }
+.lp-calendar .fc-daygrid-event.is-overdue { box-shadow: inset 0 0 0 1px #dc2626; }
+.lp-calendar .fc-list-event.is-overdue .fc-list-event-title { color: #b91c1c; }
+.lp-calendar .fc .fc-list-day-cushion { background: #f8fafc; }
+.lp-calendar .fc .fc-list-event:hover td { cursor: pointer; }
+.lp-calendar .fc .fc-list-empty { background: #fff; color: #64748b; }
+.lp-calendar .fc .fc-daygrid-more-link { color: #4f46e5; font-weight: 500; }
+@media (max-width: 767px) {
+  .lp-calendar .fc { font-size: 0.75rem; }
+  .lp-calendar .fc .fc-daygrid-day-frame { min-height: 3.75rem; }
+  .lp-calendar .fc .fc-daygrid-event { padding: 0 2px; }
+  .lp-calendar .fc .fc-daygrid-day-number { padding: 2px 3px; }
+}
+/* Tasks are all-day: drop the list view's time column. */
+.lp-calendar .fc .fc-list-event-time,
+.lp-calendar .fc .fc-list-table th.fc-list-day + th { display: none; }
