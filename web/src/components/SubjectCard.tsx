@@ -18,7 +18,7 @@ export default function SubjectCard({ subject }: { subject: SubjectWithStats }) 
   return (
     <Link
       to={`/subjects/${subject.id}`}
-      className="block rounded-xl border border-slate-200 bg-white p-4 shadow-sm transition hover:border-slate-300 hover:shadow active:bg-slate-50"
+      className="block min-w-0 rounded-xl border border-slate-200 bg-white p-4 shadow-sm transition hover:border-slate-300 hover:shadow active:bg-slate-50"
     >
       <div className="mb-3 flex items-start gap-3">
         <span className="mt-1 h-3 w-3 shrink-0 rounded-full" style={{ backgroundColor: subject.color }} aria-hidden />
@@ -35,7 +35,7 @@ export default function SubjectCard({ subject }: { subject: SubjectWithStats }) 
         <span>
           {countable === 0 ? "No tasks yet" : `${stats.done} of ${countable} done · ${Math.round(ratio * 100)}%`}
         </span>
-        <span className="flex gap-3">
+        <span className="flex flex-wrap gap-x-3">
           {stats.next_due_date && <span>Next: {dueLabel(stats.next_due_date, today)}</span>}
           {subject.target_date && <span>Target: {formatDate(subject.target_date, today)}</span>}
         </span>

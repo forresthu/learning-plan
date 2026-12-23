@@ -12,3 +12,8 @@ APP_SECRET=
 # Optional: Cloudflare Access check. See docs/cloudflare-access.md. Leave unset locally.
 # ACCESS_TEAM_DOMAIN=
 # ACCESS_AUD=
+
+# Optional: AI plan builder. See docs/ai-planner.md.
+# GEMINI_API_KEY=
+# GEMINI_MODEL=gemini-flash-latest
+# YOUTUBE_API_KEY=

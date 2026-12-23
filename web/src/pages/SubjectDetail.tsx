@@ -161,9 +161,14 @@ export default function SubjectDetail() {
       )}
 
       {!subject.archived && (
-        <Button variant="secondary" className="mb-8 w-full" onClick={() => setNewTask(true)}>
-          + Add task with details
-        </Button>
+        <div className="mb-8 flex gap-2">
+          <Button variant="secondary" className="flex-1" onClick={() => setNewTask(true)}>
+            + Add task with details
+          </Button>
+          <Button variant="secondary" onClick={() => navigate(`/plan/new?subject=${subject.id}`)}>
+            ✨ Add with AI
+          </Button>
+        </div>
       )}
 
       <section aria-labelledby="materials-heading" className="mb-6">

@@ -10,6 +10,7 @@ import { materials, taskMaterials } from "./routes/materials";
 import { drive } from "./routes/drive";
 import { search } from "./routes/search";
 import { data } from "./routes/data";
+import { ai } from "./routes/ai";
 import { runScheduledBackups } from "./lib/backup";
 import { accessEnabled, verifyAccess } from "./lib/access";
 
@@ -94,6 +95,7 @@ api.route("/tasks", taskMaterials);
 api.route("/materials", materials);
 api.route("/drive", drive);
 api.route("/search", search);
+api.route("/ai", ai);
 api.route("/", data);
 
 app.route("/api", api);

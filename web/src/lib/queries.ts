@@ -2,6 +2,7 @@
 import { keepPreviousData, type QueryClient, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type { MaterialCreate, MaterialUpdate, SubjectCreate, SubjectUpdate, TaskBulk, TaskCreate, TaskUpdate } from "../../../shared/schemas";
 import type { DriveConfig, DriveContentHit, Material, SearchEntity, SearchResponse, Subject, SubjectWithStats, Task } from "../../../shared/types";
+import type { AiStatus, PlanDraft, PlanRequest, PlanSave, PlanSaveResult } from "../../../shared/planner";
 import { api } from "./api";
 
 export interface TaskFilter {
@@ -254,5 +255,27 @@ export function useDriveContentSearch(q: string, enabled: boolean) {
     enabled: enabled && q.trim().length >= 3,
     staleTime: 60_000,
     retry: false,
+  });
+}
+
+// --- AI plan builder ---------------------------------------------------------
+
+export function useAiStatus() {
+  return useQuery({ queryKey: ["ai-status"], queryFn: () => api<AiStatus>("/api/ai/status"), staleTime: 60_000 });
+}
+
+export function useGeneratePlan() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (input: PlanRequest) => api<PlanDraft>("/api/ai/plan", { method: "POST", json: input }),
+    onSettled: () => qc.invalidateQueries({ queryKey: ["ai-status"] }),
+  });
+}
+
+export function useSavePlan() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (input: PlanSave) => api<PlanSaveResult>("/api/ai/plan/save", { method: "POST", json: input }),
+    onSuccess: () => Promise.all([invalidateAll(qc), qc.invalidateQueries({ queryKey: ["materials"] })]),
   });
 }

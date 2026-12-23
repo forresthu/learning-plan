@@ -15,6 +15,14 @@ interface Env {
   ACCESS_TEAM_DOMAIN?: string;
   /** Optional Cloudflare Access: the application's Audience (AUD) tag. */
   ACCESS_AUD?: string;
+  /** Gemini API key for the AI plan builder (aistudio.google.com/apikey). The feature is off without it. */
+  GEMINI_API_KEY?: string;
+  /** Optional Gemini model id. Defaults to gemini-flash-latest. */
+  GEMINI_MODEL?: string;
+  /** Optional, for tests only: a different Gemini API base URL. */
+  GEMINI_BASE_URL?: string;
+  /** Optional YouTube Data API key for reading playlists reliably. Without it the public playlist page is read (first 100 videos). */
+  YOUTUBE_API_KEY?: string;
   /** Public origin of the app, e.g. http://localhost:5173 in dev. Defaults to the request origin. */
   APP_ORIGIN?: string;
 }

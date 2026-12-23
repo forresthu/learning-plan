@@ -27,6 +27,10 @@ Google OAuth runs in the Worker (`worker/auth.ts`). Only emails in `ALLOWED_EMAI
 30-day `HttpOnly` cookies, and the database stores only a hash of each session token.
 Setup steps: [docs/google-oauth-setup.md](docs/google-oauth-setup.md). Optional extra gate: [docs/cloudflare-access.md](docs/cloudflare-access.md).
 
+## AI plan builder
+
+Describe a subject, level, exam, YouTube playlist or textbook plus your study time and due date; Gemini drafts dated tasks for you to review before saving. Setup: [docs/ai-planner.md](docs/ai-planner.md) (needs a `GEMINI_API_KEY` secret).
+
 ## Deploying to Cloudflare
 
 One-time setup:

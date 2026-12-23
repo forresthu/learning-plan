@@ -240,6 +240,7 @@ learning_plan/
 | **M4** | Materials & Drive | Links, Drive upload (resumable), Picker, attach to tasks, open from app. |
 | **M5** | Search | FTS5 search across subjects, tasks and materials with snippets; optional Drive full-text. |
 | **M6** | Polish | PWA install + offline read cache, quick-add syntax, weekly Drive backup, Cloudflare Access, export. |
+| **M7** | AI plan builder | Gemini drafts a subject and dated tasks from subject, level, exam, playlist, textbook and study time; review and edit before saving. See docs/ai-planner.md. |
 | **Phase 2** | Ideas | Recurring tasks, tags, reminders (email or Web Push via Cron Trigger), Google Calendar sync, streaks/stats, templates for course plans. |
 
 ---

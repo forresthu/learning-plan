@@ -17,9 +17,12 @@ export default function Subjects() {
       <div className="mb-4 flex items-center justify-between gap-3">
         <h1 className="text-2xl font-semibold">{archived ? "Archived subjects" : "Subjects"}</h1>
         {!archived && (
-          <Button variant="primary" onClick={() => setCreating(true)}>
-            + New
-          </Button>
+          <div className="flex gap-2">
+            <Button onClick={() => navigate("/plan/new")}>✨ Plan with AI</Button>
+            <Button variant="primary" onClick={() => setCreating(true)}>
+              + New
+            </Button>
+          </div>
         )}
       </div>
 
@@ -32,9 +35,12 @@ export default function Subjects() {
         ) : (
           <EmptyState title="No subjects yet">
             <p className="mb-4">Create a subject for each thing you're learning, then add tasks to it.</p>
-            <Button variant="primary" onClick={() => setCreating(true)}>
-              Create your first subject
-            </Button>
+            <div className="flex flex-wrap justify-center gap-2">
+              <Button variant="primary" onClick={() => setCreating(true)}>
+                Create your first subject
+              </Button>
+              <Button onClick={() => navigate("/plan/new")}>✨ Plan one with AI</Button>
+            </div>
           </EmptyState>
         )
       )}

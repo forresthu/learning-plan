@@ -6,7 +6,8 @@ import { addDays, formatDate, useToday } from "../lib/dates";
 import { useCreateTask, useDeleteTask, useSubjects, useUpdateTask } from "../lib/queries";
 import Materials from "./Materials";
 import Sheet from "./Sheet";
-import { Button, ErrorText, Field, Input, Textarea } from "./ui";
+import { Button, ErrorText, Field, Input } from "./ui";
+import NotesEditor from "./NotesEditor";
 
 const STATUS_LABEL: Record<TaskStatus, string> = {
   todo: "To do",
@@ -219,9 +220,13 @@ function TaskForm({
         <Input type="number" inputMode="numeric" min={0} step={5} value={estimate} onChange={(e) => setEstimate(e.target.value)} placeholder="e.g. 30" />
       </Field>
 
-      <Field label="Notes" error={errors.notes}>
-        <Textarea value={notes} onChange={(e) => setNotes(e.target.value)} rows={4} placeholder="Details, page numbers, links…" />
-      </Field>
+      <div className="mb-4">
+        <label htmlFor="task-notes" className="mb-1 block text-sm font-medium text-slate-700">
+          Notes
+        </label>
+        <NotesEditor id="task-notes" value={notes} onChange={setNotes} startInPreview={!!task} />
+        {errors.notes && <span className="mt-1 block text-xs text-red-600">{errors.notes}</span>}
+      </div>
 
       <div className="mb-4">
         <span className="mb-1 block text-sm font-medium text-slate-700">Materials</span>
