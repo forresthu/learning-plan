@@ -24,40 +24,66 @@ const HELP = [
   ["| a | b |\\n|---|---|", "Table"],
 ];
 
+type Mode = "write" | "preview" | "split";
+const SPLIT_KEY = "lp_notes_split";
+const isDesktop = () => typeof window !== "undefined" && window.matchMedia("(min-width: 1024px)").matches;
+
 export default function NotesEditor({
   value,
   onChange,
   id,
   startInPreview = false,
+  fill = false,
   placeholder = "Details, page numbers, links… Markdown, math ($x^2$) and ``` code blocks work.",
 }: {
   value: string;
   onChange: (v: string) => void;
   id?: string;
   startInPreview?: boolean;
+  /** Desktop: grow to fill the parent's height (the parent must be a flex column). */
+  fill?: boolean;
   placeholder?: string;
 }) {
-  const [mode, setMode] = useState<"write" | "preview">(startInPreview && value.trim() ? "preview" : "write");
+  // Desktop users who chose "Split" get it again next time.
+  const [mode, setModeState] = useState<Mode>(() => {
+    if (isDesktop() && localStorage.getItem(SPLIT_KEY) === "1") return "split";
+    return startInPreview && value.trim() ? "preview" : "write";
+  });
+  const setMode = (m: Mode) => {
+    setModeState(m);
+    if (isDesktop()) localStorage.setItem(SPLIT_KEY, m === "split" ? "1" : "0");
+  };
   const [help, setHelp] = useState(false);
 
-  const tab = (m: "write" | "preview", label: string) => (
+  const tab = (m: Mode, label: string, extra = "") => (
     <button
       type="button"
       role="tab"
       aria-selected={mode === m}
       onClick={() => setMode(m)}
-      className={`rounded-md px-3 py-1 text-xs font-medium ${mode === m ? "bg-white text-slate-900 shadow-sm" : "text-slate-500 hover:text-slate-700"}`}
+      className={`rounded-md px-3 py-1 text-xs font-medium ${extra} ${mode === m ? "bg-white text-slate-900 shadow-sm" : "text-slate-500 hover:text-slate-700"}`}
     >
       {label}
     </button>
   );
 
+  const grow = fill ? "lg:min-h-0 lg:flex-1" : "";
+  const showWrite = mode !== "preview";
+  const body =
+    mode === "split"
+      ? `lg:grid lg:grid-cols-2 lg:gap-3 ${fill ? "lg:min-h-0 lg:flex-1" : ""}`
+      : fill
+        ? "lg:flex lg:min-h-0 lg:flex-1 lg:flex-col"
+        : "";
+  const showPreview = mode !== "write";
+
   return (
-    <div>
-      <div className="mb-1.5 flex items-center justify-between gap-2">
+    <div className={fill ? "lg:flex lg:min-h-0 lg:flex-1 lg:flex-col" : ""}>
+      <div className="mb-1.5 flex shrink-0 items-center justify-between gap-2">
         <div role="tablist" aria-label="Notes view" className="inline-flex rounded-lg bg-slate-100 p-0.5">
           {tab("write", "Write")}
           {tab("preview", "Preview")}
+          {tab("split", "Split", "hidden lg:inline-block")}
         </div>
         <button type="button" onClick={() => setHelp((h) => !h)} className="text-xs text-slate-500 hover:text-slate-700" aria-expanded={help}>
           Markdown help
@@ -65,37 +91,43 @@ export default function NotesEditor({
       </div>
 
       {help && (
-        <table className="mb-2 w-full rounded-lg bg-slate-50 text-xs text-slate-600">
-          <tbody>
-            {HELP.map(([syntax, what]) => (
-              <tr key={what} className="border-b border-slate-100 last:border-0">
-                <td className="px-2 py-1 font-mono whitespace-pre text-slate-800">{syntax.replace(/\\n/g, "\n")}</td>
-                <td className="px-2 py-1">{what}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      )}
-
-      {mode === "write" ? (
-        <Textarea
-          id={id}
-          value={value}
-          onChange={(e) => onChange(e.target.value)}
-          rows={Math.min(16, Math.max(5, value.split("\n").length + 1))}
-          placeholder={placeholder}
-          spellCheck
-          className="font-mono leading-relaxed"
-        />
-      ) : (
-        <div
-          className="min-h-24 cursor-text rounded-lg border border-slate-200 bg-white px-3 py-2"
-          onDoubleClick={() => setMode("write")}
-          title="Double-click to edit"
-        >
-          {value.trim() ? <MarkdownView text={value} /> : <p className="text-sm text-slate-400">Nothing to preview.</p>}
+        <div className="mb-2 max-h-56 shrink-0 overflow-y-auto rounded-lg bg-slate-50">
+          <table className="w-full text-xs text-slate-600">
+            <tbody>
+              {HELP.map(([syntax, what]) => (
+                <tr key={what} className="border-b border-slate-100 last:border-0">
+                  <td className="px-2 py-1 font-mono whitespace-pre text-slate-800">{syntax.replace(/\\n/g, "\n")}</td>
+                  <td className="px-2 py-1">{what}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
         </div>
       )}
+
+      <div className={body}>
+        {showWrite && (
+          <Textarea
+            id={id}
+            value={value}
+            onChange={(e) => onChange(e.target.value)}
+            rows={Math.min(16, Math.max(5, value.split("\n").length + 1))}
+            placeholder={placeholder}
+            spellCheck
+            className={`font-mono leading-relaxed ${fill ? "lg:h-full lg:min-h-0 lg:flex-1 lg:resize-none" : ""}`}
+          />
+        )}
+        {showPreview && (
+          <div
+            className={`min-h-24 cursor-text overflow-y-auto rounded-lg border border-slate-200 bg-white px-3 py-2 ${grow} ${fill ? "lg:h-full" : ""} ${mode === "split" ? "hidden lg:block" : ""}`}
+            onDoubleClick={() => mode === "preview" && setMode("write")}
+            title={mode === "preview" ? "Double-click to edit" : undefined}
+            aria-label="Notes preview"
+          >
+            {value.trim() ? <MarkdownView text={value} /> : <p className="text-sm text-slate-400">Nothing to preview.</p>}
+          </div>
+        )}
+      </div>
     </div>
   );
 }

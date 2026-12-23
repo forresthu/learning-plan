@@ -36,7 +36,7 @@ export default function TaskSheet({
   defaultDueDate?: string;
 }) {
   return (
-    <Sheet open={open} onClose={onClose} title={task ? "Edit task" : "New task"}>
+    <Sheet open={open} onClose={onClose} title={task ? "Edit task" : "New task"} wide>
       {open && <TaskForm task={task} defaultSubjectId={defaultSubjectId} defaultDueDate={defaultDueDate} onDone={onClose} />}
     </Sheet>
   );
@@ -145,7 +145,13 @@ function TaskForm({
   }
 
   return (
-    <form onSubmit={(e) => void submit(e).catch(() => undefined)} noValidate>
+    <form
+      onSubmit={(e) => void submit(e).catch(() => undefined)}
+      noValidate
+      className="lg:grid lg:h-full lg:grid-cols-[22rem_minmax(0,1fr)] lg:grid-rows-[minmax(0,1fr)_auto] lg:gap-x-6"
+    >
+      {/* Desktop: details on the left; notes fill the right column. Phones: one column in this order. */}
+      <div className="lg:min-h-0 lg:overflow-y-auto lg:pr-2">
       <ErrorText error={create.error ?? update.error ?? remove.error} />
 
       <Field label="Title" error={errors.title}>
@@ -220,15 +226,18 @@ function TaskForm({
         <Input type="number" inputMode="numeric" min={0} step={5} value={estimate} onChange={(e) => setEstimate(e.target.value)} placeholder="e.g. 30" />
       </Field>
 
-      <div className="mb-4">
+      </div>
+
+      <div className="lg:flex lg:min-h-0 lg:flex-col">
+      <div className="mb-4 lg:flex lg:min-h-0 lg:flex-1 lg:flex-col">
         <label htmlFor="task-notes" className="mb-1 block text-sm font-medium text-slate-700">
           Notes
         </label>
-        <NotesEditor id="task-notes" value={notes} onChange={setNotes} startInPreview={!!task} />
+        <NotesEditor id="task-notes" value={notes} onChange={setNotes} startInPreview={!!task} fill />
         {errors.notes && <span className="mt-1 block text-xs text-red-600">{errors.notes}</span>}
       </div>
 
-      <div className="mb-4">
+      <div className="mb-4 lg:max-h-56 lg:shrink-0 lg:overflow-y-auto">
         <span className="mb-1 block text-sm font-medium text-slate-700">Materials</span>
         {task ? (
           <Materials subjectId={task.subject_id} taskId={task.id} />
@@ -243,8 +252,9 @@ function TaskForm({
           {formatDate(task.original_due_date, today)}
         </p>
       )}
+      </div>
 
-      <div className="flex items-center gap-2 pt-2">
+      <div className="flex items-center gap-2 pt-2 lg:col-span-2 lg:border-t lg:border-slate-100 lg:pt-3">
         {task &&
           (confirmDelete ? (
             <>

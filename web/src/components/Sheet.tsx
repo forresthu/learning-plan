@@ -8,12 +8,15 @@ export default function Sheet({
   title,
   children,
   footer,
+  wide = false,
 }: {
   open: boolean;
   onClose: () => void;
   title: string;
   children: ReactNode;
   footer?: ReactNode;
+  /** On desktop (lg+), a large dialog whose body doesn't scroll as a whole; the content manages its own scrolling. */
+  wide?: boolean;
 }) {
   const panelRef = useRef<HTMLDivElement>(null);
   // Parents often pass an inline onClose; a ref keeps the effect below from re-running (and stealing focus) on every render.
@@ -46,8 +49,8 @@ export default function Sheet({
         aria-modal="true"
         aria-label={title}
         tabIndex={-1}
-        className="relative flex max-h-[92dvh] w-full flex-col rounded-t-2xl bg-white shadow-xl outline-none
-                   md:max-h-[85vh] md:max-w-lg md:rounded-2xl"
+        className={`relative flex max-h-[92dvh] w-full flex-col rounded-t-2xl bg-white shadow-xl outline-none
+                   md:max-h-[85vh] md:max-w-lg md:rounded-2xl ${wide ? "lg:h-[90vh] lg:max-h-[90vh] lg:max-w-6xl" : ""}`}
       >
         <div className="mx-auto mt-2 h-1.5 w-10 rounded-full bg-slate-200 md:hidden" aria-hidden />
         <header className="flex items-center justify-between border-b border-slate-100 px-5 py-3">
@@ -61,7 +64,7 @@ export default function Sheet({
             ✕
           </button>
         </header>
-        <div className="flex-1 overflow-y-auto px-5 py-4">{children}</div>
+        <div className={`min-h-0 flex-1 overflow-y-auto px-5 py-4 ${wide ? "lg:overflow-hidden" : ""}`}>{children}</div>
         {footer && (
           <footer className="flex items-center gap-2 border-t border-slate-100 px-5 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
             {footer}
