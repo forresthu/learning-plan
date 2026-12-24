@@ -2,13 +2,14 @@ import { useEffect, useState } from "react";
 import { NavLink, Outlet, useNavigate } from "react-router";
 import { useUser } from "../lib/auth";
 import Avatar from "./Avatar";
+import NavIcon, { type NavIconName } from "./NavIcon";
 
-const tabs = [
-  { to: "/today", label: "Today", icon: "☀️" },
-  { to: "/calendar", label: "Calendar", icon: "📅" },
-  { to: "/subjects", label: "Subjects", icon: "📚" },
-  { to: "/search", label: "Search", icon: "🔍" },
-  { to: "/settings", label: "Settings", icon: "⚙️" },
+const tabs: { to: string; label: string; icon: NavIconName }[] = [
+  { to: "/today", label: "Today", icon: "today" },
+  { to: "/calendar", label: "Calendar", icon: "calendar" },
+  { to: "/subjects", label: "Subjects", icon: "subjects" },
+  { to: "/search", label: "Search", icon: "search" },
+  { to: "/settings", label: "Settings", icon: "settings" },
 ];
 
 function navClass({ isActive }: { isActive: boolean }) {
@@ -68,10 +69,12 @@ export default function Layout() {
         </div>
         {tabs.map((t) => (
           <NavLink key={t.to} to={t.to} className={navClass}>
-            <span aria-hidden className="text-lg leading-none">
-              {t.icon}
-            </span>
-            {t.label}
+            {({ isActive }) => (
+              <>
+                <NavIcon name={t.icon} active={isActive} />
+                {t.label}
+              </>
+            )}
           </NavLink>
         ))}
         <NavLink
