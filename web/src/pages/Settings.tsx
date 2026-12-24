@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { Link } from "react-router";
 import type { HealthResponse } from "../../../shared/types";
 import Avatar from "../components/Avatar";
 import DataCard from "../components/DataCard";
@@ -32,6 +33,24 @@ function Account() {
   );
 }
 
+function AboutCard() {
+  return (
+    <Link
+      to="/settings/about"
+      className="mb-4 flex items-center gap-3 rounded-xl border border-indigo-100 bg-indigo-50 p-4 transition-colors hover:border-indigo-200 hover:bg-indigo-100"
+    >
+      <img src="/icon.svg" alt="" className="h-10 w-10 shrink-0" />
+      <div className="min-w-0 flex-1">
+        <h2 className="font-medium">About Learning Plan</h2>
+        <p className="text-sm text-slate-600">An AI study assistant that turns your goals into a day-by-day plan.</p>
+      </div>
+      <span aria-hidden className="text-xl text-indigo-400">
+        ›
+      </span>
+    </Link>
+  );
+}
+
 export default function Settings() {
   const [health, setHealth] = useState<HealthResponse | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -46,6 +65,7 @@ export default function Settings() {
     <section>
       <h1 className="mb-4 text-2xl font-semibold">Settings</h1>
       <Account />
+      <AboutCard />
       <DataCard />
       <div className="rounded-xl border border-slate-200 bg-white p-4">
         <h2 className="mb-2 font-medium">System status</h2>
