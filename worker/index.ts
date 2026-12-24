@@ -1,9 +1,9 @@
 import { Hono } from "hono";
 import { secureHeaders } from "hono/secure-headers";
-import type { ApiError, HealthResponse, Me } from "../shared/types";
+import type { ApiError, HealthResponse, Me, SignupStatus } from "../shared/types";
 import type { AppEnv } from "./types";
 import { auth } from "./auth";
-import { appOrigin, getSessionUser } from "./lib/session";
+import { appOrigin, destroySession, getSessionUser } from "./lib/session";
 import { subjects } from "./routes/subjects";
 import { tasks } from "./routes/tasks";
 import { materials, taskMaterials } from "./routes/materials";
@@ -12,6 +12,8 @@ import { search } from "./routes/search";
 import { data } from "./routes/data";
 import { ai } from "./routes/ai";
 import { runScheduledBackups } from "./lib/backup";
+import { deleteAccount } from "./lib/account";
+import { maxUsers, signupOpen } from "./lib/signup";
 import { accessEnabled, verifyAccess } from "./lib/access";
 
 const app = new Hono<AppEnv>();
@@ -46,6 +48,12 @@ app.get("/api/health", async (c) => {
     time: new Date().toISOString(),
   };
   return c.json(body, db === "ok" ? 200 : 503);
+});
+
+/** For the sign-in page: whether new people can still join. */
+app.get("/api/signup-status", async (c) => {
+  c.header("cache-control", "no-store");
+  return c.json<SignupStatus>({ open: await signupOpen(c.env), max_users: maxUsers(c.env) });
 });
 
 // Logout is a state change, so it gets the same Origin check as the API.
@@ -89,6 +97,19 @@ api.patch("/me", async (c) => {
   return c.json<Me>({ ...user, timezone: tz });
 });
 
+/** Deletes the account and all its data. The body must repeat the account's email, so it can't happen by accident. */
+api.delete("/me", async (c) => {
+  const user = c.get("user");
+  const body = await c.req.json<{ confirm_email?: unknown }>().catch(() => null);
+  const typed = body?.confirm_email;
+  if (typeof typed !== "string" || typed.trim().toLowerCase() !== user.email.toLowerCase()) {
+    return c.json<ApiError>({ error: "Type your account's email address to confirm" }, 400);
+  }
+  await deleteAccount(c.env, user.id);
+  await destroySession(c);
+  return c.body(null, 204);
+});
+
 api.route("/subjects", subjects);
 api.route("/tasks", tasks);
 api.route("/tasks", taskMaterials);
@@ -110,7 +131,7 @@ app.onError((err, c) => {
 
 export default {
   fetch: app.fetch,
-  /** Cron trigger (see wrangler.jsonc): weekly Drive backups. */
+  /** Cron trigger (see wrangler.jsonc): weekly Drive backups, a few users per run. */
   async scheduled(_controller, env, ctx) {
     ctx.waitUntil(runScheduledBackups(env));
   },

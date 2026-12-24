@@ -1,6 +1,6 @@
 # Optional: put Cloudflare Access in front of the app
 
-The app already requires Google sign-in and only lets in the accounts in `ALLOWED_EMAILS`. Cloudflare Access adds a second gate at Cloudflare's edge: nobody else can even load the page, the login screen or the API. It's free for up to 50 users.
+By default anyone with a Google account can sign up. To make the app private again, Cloudflare Access can add a gate at Cloudflare's edge: nobody else can even load the page, the login screen or the API. It's free for up to 50 users.
 
 You only need this if you want that extra layer. Everything works without it.
 
@@ -20,7 +20,7 @@ You only need this if you want that extra layer. Everything works without it.
 The quickest way: **Workers & Pages → learning-plan → Settings → Domains & Routes**, then next to the `workers.dev` address choose **Enable Cloudflare Access**. Then go to **Zero Trust → Access → Applications**, open the new application and set its policy:
 
 - **Action:** Allow
-- **Include → Emails:** your Gmail address (the same one as in `ALLOWED_EMAILS`)
+- **Include → Emails:** your Gmail address and anyone else you want to let in
 
 If you use a custom domain instead, create a **Self-hosted** application in **Zero Trust → Access → Applications** for that domain, with the same policy.
 

@@ -58,8 +58,16 @@ Other secrets the app uses (already set on the deployed Worker):
 
 | Secret | Purpose |
 |---|---|
-| `ALLOWED_EMAILS` | Comma-separated Google accounts allowed to sign in. Change it with `npx wrangler secret put ALLOWED_EMAILS`. |
 | `APP_SECRET` | 32 random bytes (base64). Encrypts the Drive refresh token and the sign-in state. **Changing it invalidates stored Drive access**, so you'd need to sign in again. |
+
+### Who can sign up
+
+Anyone with a Google account can sign up until the app has 50 accounts. After that the sign-in page says new sign-ups are closed; people who already have an account can still sign in. Two optional settings, set with `npx wrangler secret put <NAME>`:
+
+| Setting | Purpose |
+|---|---|
+| `MAX_USERS` | Maximum number of accounts. Default 50. `0` closes sign-up. |
+| `BLOCKED_EMAILS` | Comma-separated accounts to shut out. Give the **whole list** each time. It takes effect right away, even for people who are signed in; their data is kept and they still count towards the maximum. |
 
 ## 6. Optional: attach existing Drive files
 
@@ -87,7 +95,8 @@ Uploads are saved in your Drive under **Learning Plan / <subject name>**. The ap
 |---|---|
 | Google says `redirect_uri_mismatch` | The redirect URI in step 4 must match exactly, with `https`, no trailing slash. |
 | "Google sign-in isn't configured" | A secret is missing. Check with `npx wrangler secret list`. |
-| "That Google account isn't allowed" | Add the email to `ALLOWED_EMAILS`. |
+| "That Google account can't use this app" | Remove the email from `BLOCKED_EMAILS`. |
+| "New sign-ups are closed" | The app has reached `MAX_USERS` accounts. Raise it, or wait for someone to delete their account. |
 | Signed out after about a week | The consent screen is still in *Testing*. Publish it (step 3.6). |
 | "Google Drive access needs to be granted again" | Drive permission was revoked or expired, or Drive wasn't ticked on the consent screen. Click **Reconnect Google Drive** and allow Drive access. |
 | Uploads fail with "Google Drive request failed" | Check the **Google Drive API** is enabled (step 2). `npx wrangler tail` shows Drive's exact error. |

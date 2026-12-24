@@ -25,6 +25,11 @@ export class DriveError extends Error {
 // Access tokens last about an hour; keep them per isolate to avoid a refresh on every request.
 const tokenCache = new Map<string, { token: string; expiresAt: number }>();
 
+/** Drops the cached token, e.g. when the account is deleted. */
+export function forgetAccessToken(userId: string) {
+  tokenCache.delete(userId);
+}
+
 export async function getAccessToken(env: Env, userId: string): Promise<{ token: string; expiresAt: number }> {
   const cached = tokenCache.get(userId);
   if (cached && cached.expiresAt - Date.now() > 60_000) return cached;

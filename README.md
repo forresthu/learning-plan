@@ -23,7 +23,7 @@ npm run dev                # http://localhost:5173 (React app + Worker + local D
 Open **Settings** in the app to check the API and database status, or visit `/api/health`.
 
 ## Sign-in
-Google OAuth runs in the Worker (`worker/auth.ts`). Only emails in `ALLOWED_EMAILS` can sign in. Sessions are
+Google OAuth runs in the Worker (`worker/auth.ts`). Anyone with a Google account can sign up, up to 50 accounts (`MAX_USERS`); `BLOCKED_EMAILS` shuts accounts out. Sessions are
 30-day `HttpOnly` cookies, and the database stores only a hash of each session token.
 Setup steps: [docs/google-oauth-setup.md](docs/google-oauth-setup.md). Optional extra gate: [docs/cloudflare-access.md](docs/cloudflare-access.md).
 

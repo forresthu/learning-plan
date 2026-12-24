@@ -1,9 +1,13 @@
+import { useQuery } from "@tanstack/react-query";
 import { Navigate, useSearchParams } from "react-router";
+import type { SignupStatus } from "../../../shared/types";
 import LegalLinks from "../components/LegalLinks";
+import { api } from "../lib/api";
 import { loginUrl, useAuth } from "../lib/auth";
 
 const ERRORS: Record<string, string> = {
-  not_allowed: "That Google account isn't allowed to use this app. Sign in with an approved account.",
+  blocked: "That Google account can't use this app.",
+  full: "Your account wasn't created because Learning Plan is full. Please check back later.",
   cancelled: "Sign-in was cancelled.",
   expired: "The sign-in took too long. Please try again.",
   failed: "Sign-in failed. Please try again.",
@@ -19,6 +23,9 @@ export default function Login() {
   const [params] = useSearchParams();
   const returnTo = safeReturnTo(params.get("returnTo"));
   const error = params.get("error");
+  // If this can't be loaded, say nothing: the server checks again during sign-in.
+  const signup = useQuery({ queryKey: ["signup-status"], queryFn: () => api<SignupStatus>("/api/signup-status"), staleTime: 0 });
+  const full = signup.data?.open === false;
 
   if (state.status === "signedIn") return <Navigate to={returnTo} replace />;
 
@@ -29,10 +36,25 @@ export default function Login() {
         <h1 className="mb-1 text-2xl font-semibold">Learning Plan</h1>
         <p className="mb-6 text-slate-500">Plan, schedule and track what you're learning.</p>
 
+        {params.get("deleted") === "1" && !error && (
+          <p role="status" className="mb-4 rounded-lg bg-emerald-50 p-3 text-sm text-emerald-800">
+            Your account and its data have been deleted.
+          </p>
+        )}
         {error && (
           <p role="alert" className="mb-4 rounded-lg bg-red-50 p-3 text-sm text-red-700">
             {ERRORS[error] ?? ERRORS.failed}
           </p>
+        )}
+
+        {full && error !== "full" && (
+          <div role="status" className="mb-4 rounded-lg bg-amber-50 p-3 text-sm text-amber-900">
+            <p className="font-medium">New sign-ups are closed</p>
+            <p>
+              Learning Plan has reached its limit of {signup.data!.max_users} accounts. If you already have one, you can still
+              sign in.
+            </p>
+          </div>
         )}
 
         <a

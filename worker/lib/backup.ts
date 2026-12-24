@@ -1,11 +1,16 @@
 // Weekly (and on-demand) JSON backups to "Learning Plan/Backups" in the user's Google Drive.
 import { DriveAuthError, DriveError, driveFetch, ensureRootFolder } from "./drive";
 import { buildExport, exportHash } from "./export";
+import { isBlockedEmail } from "./signup";
 
 const UPLOAD_URL = "https://www.googleapis.com/upload/drive/v3/files";
 const FOLDER_MIME = "application/vnd.google-apps.folder";
 /** Older backups beyond this many are moved to the Drive trash. */
 export const KEEP_BACKUPS = 12;
+/** Users handled per scheduled run. With a run every 20 minutes, one day covers about 200 users. */
+const BACKUPS_PER_RUN = 3;
+/** Old files trashed per backup, to limit requests; any others go next time. */
+const PRUNE_PER_RUN = 3;
 
 export type BackupResult =
   | { status: "created"; file_id: string; name: string; at: string }
@@ -62,7 +67,7 @@ async function pruneOld(env: Env, userId: string, folderId: string) {
   const res = await driveFetch(env, userId, `/files?${q}`);
   if (!res.ok) return;
   const files = ((await res.json()) as { files: { id: string }[] }).files ?? [];
-  for (const f of files.slice(KEEP_BACKUPS)) {
+  for (const f of files.slice(KEEP_BACKUPS, KEEP_BACKUPS + PRUNE_PER_RUN)) {
     await driveFetch(env, userId, `/files/${f.id}?fields=id`, {
       method: "PATCH",
       headers: { "content-type": "application/json" },
@@ -99,13 +104,28 @@ export async function runBackup(env: Env, userId: string, force = false): Promis
   }
 }
 
-/** Cron entry point: back up every user who has Drive connected and backups on. */
+/**
+ * Cron entry point. The trigger fires many times on backup day, and each run handles a few users: one run may
+ * only make a limited number of requests (50 on the Workers free plan; a backup needs up to about 10).
+ */
 export async function runScheduledBackups(env: Env): Promise<void> {
+  const today = new Date().toISOString().slice(0, 10);
   const { results } = await env.DB.prepare(
-    "SELECT id FROM users WHERE backup_enabled = 1 AND refresh_token_enc IS NOT NULL",
-  ).all<{ id: string }>();
-  for (const u of results) {
-    const r = await runBackup(env, u.id);
-    console.log("scheduled backup", u.id, r.status);
+    `SELECT id, email FROM users
+      WHERE backup_enabled = 1 AND refresh_token_enc IS NOT NULL
+        AND (last_backup_check_at IS NULL OR last_backup_check_at < ?)
+      ORDER BY last_backup_check_at`,
+  )
+    .bind(today)
+    .all<{ id: string; email: string }>();
+  for (const u of results.filter((u) => !isBlockedEmail(env, u.email)).slice(0, BACKUPS_PER_RUN)) {
+    try {
+      // Taken before the backup starts, so one failing user can't hold up everyone else.
+      await env.DB.prepare("UPDATE users SET last_backup_check_at = ? WHERE id = ?").bind(new Date().toISOString(), u.id).run();
+      const r = await runBackup(env, u.id);
+      console.log("scheduled backup", u.id, r.status);
+    } catch (e) {
+      console.error("scheduled backup crashed", u.id, e);
+    }
   }
 }

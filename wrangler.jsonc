@@ -22,8 +22,9 @@
     }
   ],
 
-  // Weekly Drive backups: Mondays 07:00 UTC (skipped when nothing changed).
-  "triggers": { "crons": ["0 7 * * 1"] },
+  // Weekly Drive backups: every 20 minutes on Mondays (UTC), a few users per run; each user is handled once.
+  // Use day names: Cloudflare counts days from 1 = Sunday.
+  "triggers": { "crons": ["*/20 * * * MON"] },
   "vars": {
     "APP_NAME": "Learning Plan"
   }

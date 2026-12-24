@@ -254,4 +254,6 @@ export interface AiStatus {
   model: string;
   limit: number;
   used_today: number;
+  /** Everyone together has used up the app's AI plans for today. */
+  app_limit_reached: boolean;
 }

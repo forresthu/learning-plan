@@ -15,13 +15,13 @@
       </header>
 
       <h1>Privacy Policy</h1>
-      <p class="meta">Effective December 22, 2026</p>
+      <p class="meta">Effective December 24, 2026</p>
 
       <div class="card">
         <h2>Who we are</h2>
         <p>
-          Learning Plan ("the app") is a personal study planner. It is privately operated, not a commercial service,
-          and only Google accounts the operator has approved can sign in.
+          Learning Plan ("the app") is a personal study planner. It is privately operated and not a commercial service.
+          Anyone with a Google account can sign up while places are available.
         </p>
 
         <h2>Information the app collects</h2>
@@ -32,6 +32,11 @@
           </li>
           <li>
             <strong>Content you create.</strong> Subjects, tasks, dates, notes, progress and links to learning materials.
+          </li>
+          <li>
+            <strong>Plan with AI requests.</strong> What you type into the "Plan with AI" form is sent to Google Gemini
+            (see "Plan with AI" below). The app keeps a daily count of your requests, and saves a plan only if you press
+            Save.
           </li>
           <li>
             <strong>Settings.</strong> For example your timezone, so due dates and "overdue" reflect your local time.
@@ -63,12 +68,32 @@
             advertising, and not transferred to anyone else, except as needed to run the service (see "Where data is
             stored") or as required by law.
           </li>
-          <li>Google user data is not used to train artificial intelligence or machine-learning models.</li>
+          <li>
+            Google user data (your Google account details and Drive files) is not sent to the AI feature, and the app does
+            not use it to train artificial intelligence or machine-learning models.
+          </li>
         </ul>
         <p>
           The app's use of information received from Google APIs adheres to the
           <a href="https://developers.google.com/terms/api-services-user-data-policy" rel="noopener">Google API Services
           User Data Policy</a>, including the Limited Use requirements.
+        </p>
+
+        <h2>Plan with AI</h2>
+        <p>
+          "Plan with AI" is optional. When you use it, the app sends the following to Google's Gemini API to draft your
+          plan:
+        </p>
+        <ul>
+          <li>what you enter in the form: subject, level, goal, textbook, notes, dates, study days and study time;</li>
+          <li>if you add a YouTube playlist, its link and its videos' titles and lengths, which the app reads from YouTube.</li>
+        </ul>
+        <p>
+          Your name, email address, Drive files and other subjects and tasks are not sent, unless you type them into the
+          form. Google handles these requests under the
+          <a href="https://ai.google.dev/gemini-api/terms" rel="noopener">Gemini API terms</a>. Depending on the service
+          tier the app uses, Google may use them to improve its products and human reviewers may read them, so do not
+          enter confidential or sensitive information.
         </p>
 
         <h2>Where data is stored</h2>
@@ -80,8 +105,9 @@
 
         <h2>Sharing</h2>
         <p>
-          Your information is not shared with third parties. The only service providers involved are Cloudflare
-          (hosting) and Google (sign-in and Drive storage).
+          Your information is not sold or shared with advertisers. The only service providers involved are Cloudflare
+          (hosting) and Google (sign-in, Drive storage, YouTube playlist details and, if you use it, the Gemini AI
+          service).
         </p>
 
         <h2>Retention and deletion</h2>
@@ -89,8 +115,13 @@
           <li>Your data is kept while your account is in use.</li>
           <li>Sign-in sessions expire within 30 days unless you keep using the app, and end immediately when you sign out.</li>
           <li>
-            You can ask for your account and all its data to be deleted. Files in your Google Drive stay yours; delete
-            them in Drive if you want them gone.
+            You can delete your account and all its data at any time in <strong>Settings &rarr; Delete account</strong>.
+            This takes effect immediately and also disconnects the app from your Google account. Deleted data can remain
+            in the database provider's recovery backups for up to 30 days.
+          </li>
+          <li>
+            Files in your Google Drive, including attachments and backups, stay yours; delete them in Drive if you want
+            them gone.
           </li>
           <li>
             You can revoke the app's access to your Google account at any time at
@@ -106,7 +137,7 @@
 
         <h2>Contact</h2>
         <p>
-          For questions or deletion requests, contact the app operator at the support email shown on the Google
+          For questions or privacy requests, contact the app operator at the support email shown on the Google
           sign-in consent screen for this app.
         </p>
       </div>

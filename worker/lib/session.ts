@@ -2,6 +2,7 @@ import type { Context } from "hono";
 import { deleteCookie, getCookie, setCookie } from "hono/cookie";
 import type { AppEnv } from "../types";
 import { randomToken, sha256Base64Url } from "./crypto";
+import { isBlockedEmail } from "./signup";
 
 export const SESSION_COOKIE = "lp_session";
 const SESSION_DAYS = 30;
@@ -61,6 +62,8 @@ export async function getSessionUser(c: Context<AppEnv>): Promise<SessionUser | 
     .bind(id)
     .first<SessionUser & { expires_at: string }>();
   if (!row) return null;
+  // Checked on every request, so adding someone to BLOCKED_EMAILS locks them out right away.
+  if (isBlockedEmail(c.env, row.email)) return null;
 
   const expiresAt = Date.parse(row.expires_at);
   if (expiresAt < Date.now()) {

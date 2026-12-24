@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import type { HealthResponse } from "../../../shared/types";
 import Avatar from "../components/Avatar";
 import DataCard from "../components/DataCard";
+import DeleteAccount from "../components/DeleteAccount";
 import LegalLinks from "../components/LegalLinks";
 import { useAuth, useUser } from "../lib/auth";
 
@@ -63,6 +64,7 @@ export default function Settings() {
           </dl>
         )}
       </div>
+      <DeleteAccount />
       <LegalLinks className="mt-6" />
     </section>
   );
