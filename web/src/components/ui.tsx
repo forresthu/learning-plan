@@ -24,9 +24,10 @@ export function Textarea(props: TextareaHTMLAttributes<HTMLTextAreaElement>) {
   return <textarea {...props} className={`${inputCls} ${props.className ?? ""}`} />;
 }
 
-type Variant = "primary" | "secondary" | "danger" | "ghost";
+type Variant = "primary" | "ai" | "secondary" | "danger" | "ghost";
 const variants: Record<Variant, string> = {
   primary: "bg-indigo-600 text-white hover:bg-indigo-700 disabled:bg-indigo-300",
+  ai: "bg-linear-to-r from-indigo-600 to-violet-600 text-white shadow-sm shadow-indigo-300 hover:from-indigo-700 hover:to-violet-700 disabled:opacity-50",
   secondary: "border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 disabled:text-slate-400",
   danger: "text-red-600 hover:bg-red-50 disabled:text-red-300",
   ghost: "text-slate-600 hover:bg-slate-100",

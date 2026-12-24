@@ -73,6 +73,12 @@ export interface Me {
   timezone: string;
 }
 
+export interface SignupStatus {
+  /** False when the app has reached its maximum number of accounts. */
+  open: boolean;
+  max_users: number;
+}
+
 export type MaterialKind = "link" | "drive_file" | "note";
 
 export interface Material {

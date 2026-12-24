@@ -22,6 +22,7 @@ Gemini writes the tasks and time estimates; the app works out the dates itself (
 1. Open [Google AI Studio → API keys](https://aistudio.google.com/apikey) and sign in.
 2. **Create API key** (in a new or existing Google Cloud project).
 3. The free tier is enough for personal use. On the free tier Google may use prompts to improve its products; your prompts contain only what you type in the form (no tasks or files).
+4. **If other people use the app, turn on billing for the key's project** and set a budget alert. Google's terms require the paid tier for users in the EEA, UK and Switzerland, and prompts on the paid tier aren't used to improve Google's products.
 
 ### 2. Give it to the app
 
@@ -39,12 +40,14 @@ Until the key is set, the Plan with AI page says the assistant isn't set up.
 | --- | --- |
 | `GEMINI_MODEL` | Model id. Default `gemini-flash-latest` (Google's alias for its current Flash model). Set e.g. a specific version to pin it. |
 | `YOUTUBE_API_KEY` | [YouTube Data API v3](https://console.cloud.google.com/apis/library/youtube.googleapis.com) key. Reads playlists more reliably and up to 200 videos. Without it the app reads the public playlist page (first 100 videos). |
+| `AI_DAILY_LIMIT` | AI plans per person per day. Default 5. |
+| `AI_DAILY_LIMIT_TOTAL` | AI plans per day for everyone together, which caps the Gemini bill. Default 60. |
 
 Set them the same way (`npx wrangler secret put GEMINI_MODEL`).
 
 ## Limits
 
-- 25 AI plans per person per day (`DAILY_AI_LIMIT` in `worker/routes/ai.ts`), so the free Gemini quota can't be used up by accident.
+- 5 AI plans per person and 60 in total per day, counted in UTC days. Change them with the settings above. Requests that fail at Gemini still count.
 - Up to 150 tasks per plan, 200 playlist videos, 2-year spans.
 - Private or unlisted-but-unreadable playlists can't be read; the plan is then built by topic and the playlist is still linked.
 

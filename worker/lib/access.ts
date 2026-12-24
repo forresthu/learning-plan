@@ -55,9 +55,8 @@ export async function verifyAccess(env: Env, req: Request): Promise<string | nul
     if (!aud.includes(env.ACCESS_AUD!.trim())) return null;
     if (claims.exp < now - 60 || (claims.nbf && claims.nbf > now + 60)) return null;
     if (claims.iss !== `https://${domain}`) return null;
-    const email = claims.email?.toLowerCase();
-    const allowed = env.ALLOWED_EMAILS.split(",").map((e) => e.trim().toLowerCase()).filter(Boolean);
-    return email && allowed.includes(email) ? email : null;
+    // Who gets through is decided by the Access policy in Cloudflare.
+    return claims.email?.toLowerCase() || null;
   } catch (e) {
     console.warn("access: token check failed", e instanceof Error ? e.message : e);
     return null;

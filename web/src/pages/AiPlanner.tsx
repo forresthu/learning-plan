@@ -108,7 +108,7 @@ function PlanForm({
   subjectName?: string;
   subjectId: string | null;
   onDraft: (s: Saved) => void;
-  usage?: { limit: number; used_today: number };
+  usage?: { limit: number; used_today: number; app_limit_reached: boolean };
 }) {
   const today = useToday();
   const [f, setF] = useState<FormState>(() => ({
@@ -172,7 +172,7 @@ function PlanForm({
   const toggleDay = (d: number) =>
     set("study_days", f.study_days.includes(d) ? f.study_days.filter((x) => x !== d) : [...f.study_days, d].sort());
 
-  const remaining = usage ? Math.max(0, usage.limit - usage.used_today) : null;
+  const remaining = usage ? (usage.app_limit_reached ? 0 : Math.max(0, usage.limit - usage.used_today)) : null;
 
   return (
     <form onSubmit={submit} className="rounded-xl border border-slate-200 bg-white p-4 sm:p-5" noValidate>
@@ -274,7 +274,13 @@ function PlanForm({
       <Button type="submit" variant="primary" className="w-full" disabled={generate.isPending || remaining === 0}>
         {generate.isPending ? "Creating your plan… (up to a minute)" : "Create plan"}
       </Button>
-      {remaining != null && <p className="mt-2 text-center text-xs text-slate-400">{remaining === 0 ? "You've used today's AI plans." : `${remaining} AI plans left today`}</p>}
+      <p className="mt-3 text-center text-xs text-slate-500">
+        What you enter here is sent to Google Gemini to draft the plan, so leave out anything private.{" "}
+        <a href="/privacy.html" className="underline hover:text-slate-700">
+          Privacy Policy
+        </a>
+      </p>
+      {remaining != null && <p className="mt-2 text-center text-xs text-slate-400">{usage?.app_limit_reached ? "The app has reached its limit of AI plans for today. Try again tomorrow." : remaining === 0 ? "You've used today's AI plans." : `${remaining} AI ${remaining === 1 ? "plan" : "plans"} left today`}</p>}
     </form>
   );
 }

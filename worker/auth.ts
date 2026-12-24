@@ -3,8 +3,10 @@ import { Hono } from "hono";
 import type { Context } from "hono";
 import { deleteCookie, getCookie, setCookie } from "hono/cookie";
 import type { AppEnv } from "./types";
+import { revokeGoogleAccess } from "./lib/account";
 import { base64UrlDecode, decrypt, encrypt, randomToken, sha256Base64Url } from "./lib/crypto";
 import { appOrigin, createSession, destroySession, isSecure } from "./lib/session";
+import { isBlockedEmail, maxUsers, signupOpen } from "./lib/signup";
 
 const GOOGLE_AUTH_URL = "https://accounts.google.com/o/oauth2/v2/auth";
 const GOOGLE_TOKEN_URL = "https://oauth2.googleapis.com/token";
@@ -41,7 +43,7 @@ interface GoogleIdClaims {
   picture?: string;
 }
 
-export type AuthErrorCode = "not_allowed" | "cancelled" | "expired" | "failed" | "not_configured";
+export type AuthErrorCode = "blocked" | "full" | "cancelled" | "expired" | "failed" | "not_configured";
 
 /** Only allow same-site relative paths, to avoid open redirects. */
 function safeReturnTo(value: string | undefined): string {
@@ -51,15 +53,7 @@ function safeReturnTo(value: string | undefined): string {
 }
 
 function isConfigured(env: Env): boolean {
-  return Boolean(env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET && env.APP_SECRET && env.ALLOWED_EMAILS);
-}
-
-function allowedEmails(env: Env): Set<string> {
-  return new Set(
-    env.ALLOWED_EMAILS.split(",")
-      .map((e) => e.trim().toLowerCase())
-      .filter(Boolean),
-  );
+  return Boolean(env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET && env.APP_SECRET);
 }
 
 function fail(c: Context<AppEnv>, code: AuthErrorCode) {
@@ -163,9 +157,9 @@ auth.get("/callback", async (c) => {
   }
 
   const email = claims.email.toLowerCase();
-  if (!allowedEmails(c.env).has(email)) {
-    console.warn("auth: sign-in refused for email not on the allowlist");
-    return fail(c, "not_allowed");
+  if (isBlockedEmail(c.env, email)) {
+    console.warn("auth: sign-in refused for a blocked email");
+    return fail(c, "blocked");
   }
 
   // Find or create the user.
@@ -174,6 +168,13 @@ auth.get("/callback", async (c) => {
     .prepare("SELECT id, refresh_token_enc FROM users WHERE google_sub = ? OR email = ? LIMIT 1")
     .bind(claims.sub, email)
     .first<{ id: string; refresh_token_enc: string | null }>();
+
+  // No room for a new account: don't keep the Google access they just granted.
+  const refuseFull = () => {
+    c.executionCtx.waitUntil(revokeGoogleAccess(tokens.refresh_token ?? tokens.access_token));
+    return fail(c, "full");
+  };
+  if (!existing && !(await signupOpen(c.env))) return refuseFull();
 
   // Google returns a refresh token only on first consent. Without one we can't reach Drive later,
   // so go round once more with prompt=consent.
@@ -197,13 +198,15 @@ auth.get("/callback", async (c) => {
       .run();
   } else {
     userId = crypto.randomUUID();
-    await db
+    // Counts and inserts in one statement, so people signing up at the same moment can't exceed the maximum.
+    const created = await db
       .prepare(
         `INSERT INTO users (id, google_sub, email, name, picture_url, refresh_token_enc)
-         VALUES (?, ?, ?, ?, ?, ?)`,
+         SELECT ?, ?, ?, ?, ?, ? WHERE (SELECT COUNT(*) FROM users) < ? RETURNING id`,
       )
-      .bind(userId, claims.sub, email, claims.name ?? null, claims.picture ?? null, refreshEnc)
-      .run();
+      .bind(userId, claims.sub, email, claims.name ?? null, claims.picture ?? null, refreshEnc, maxUsers(c.env))
+      .first();
+    if (!created) return refuseFull();
   }
 
   await createSession(c, userId);

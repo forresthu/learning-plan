@@ -24,17 +24,39 @@ import { GeminiError, generateJson, geminiModel } from "../lib/gemini";
 import { fetchPlaylist, playlistIdFrom, videoUrl, type Playlist } from "../lib/youtube";
 import { parseJson } from "../lib/validate";
 
-export const DAILY_AI_LIMIT = 25;
+/** Daily limits (UTC days). Override with AI_DAILY_LIMIT and AI_DAILY_LIMIT_TOTAL. */
+const DEFAULT_USER_LIMIT = 5;
+const DEFAULT_TOTAL_LIMIT = 60;
+
+function limitFrom(value: string | undefined, fallback: number): number {
+  const n = value?.trim() ? Number(value) : NaN;
+  return Number.isInteger(n) && n >= 0 ? n : fallback;
+}
+
+function aiLimits(env: Env) {
+  return { user: limitFrom(env.AI_DAILY_LIMIT, DEFAULT_USER_LIMIT), total: limitFrom(env.AI_DAILY_LIMIT_TOTAL, DEFAULT_TOTAL_LIMIT) };
+}
 
 export const ai = new Hono<AppEnv>();
 
 const utcDay = () => new Date().toISOString().slice(0, 10);
 
 ai.get("/status", async (c) => {
-  const row = await c.env.DB.prepare("SELECT count FROM ai_usage WHERE user_id = ? AND day = ?")
-    .bind(c.get("user").id, utcDay())
-    .first<{ count: number }>();
-  return c.json<AiStatus>({ enabled: !!c.env.GEMINI_API_KEY, model: geminiModel(c.env), limit: DAILY_AI_LIMIT, used_today: Math.min(DAILY_AI_LIMIT, row?.count ?? 0) });
+  const day = utcDay();
+  const limits = aiLimits(c.env);
+  const row = await c.env.DB.prepare(
+    `SELECT (SELECT count FROM ai_usage WHERE user_id = ?1 AND day = ?2) AS mine,
+            (SELECT count FROM ai_usage_total WHERE day = ?2) AS everyone`,
+  )
+    .bind(c.get("user").id, day)
+    .first<{ mine: number | null; everyone: number | null }>();
+  return c.json<AiStatus>({
+    enabled: !!c.env.GEMINI_API_KEY,
+    model: geminiModel(c.env),
+    limit: limits.user,
+    used_today: Math.min(limits.user, row?.mine ?? 0),
+    app_limit_reached: (row?.everyone ?? 0) >= limits.total,
+  });
 });
 
 // --- Draft ------------------------------------------------------------------
@@ -145,14 +167,35 @@ function buildPrompt(r: PlanRequestParsed, playlist: Playlist | null) {
   return lines.join("\n");
 }
 
-async function countUsage(c: { env: Env }, userId: string): Promise<number> {
-  const row = await c.env.DB.prepare(
-    `INSERT INTO ai_usage (user_id, day, count) VALUES (?, ?, 1)
-     ON CONFLICT (user_id, day) DO UPDATE SET count = count + 1 RETURNING count`,
-  )
-    .bind(userId, utcDay())
-    .first<{ count: number }>();
-  return row?.count ?? 1;
+/**
+ * Counts one AI request, unless the person's or the whole app's daily limit is reached.
+ * Each check and its increment are a single statement, so parallel requests can't slip past a limit.
+ */
+async function takeAiRequest(env: Env, userId: string): Promise<"ok" | "user_limit" | "app_limit"> {
+  const db = env.DB;
+  const day = utcDay();
+  const limits = aiLimits(env);
+  if (limits.user < 1) return "user_limit";
+  if (limits.total < 1) return "app_limit";
+  const mine = await db
+    .prepare(
+      `INSERT INTO ai_usage (user_id, day, count) VALUES (?1, ?2, 1)
+       ON CONFLICT (user_id, day) DO UPDATE SET count = count + 1 WHERE count < ?3 RETURNING count`,
+    )
+    .bind(userId, day, limits.user)
+    .first();
+  if (!mine) return "user_limit";
+  const all = await db
+    .prepare(
+      `INSERT INTO ai_usage_total (day, count) VALUES (?1, 1)
+       ON CONFLICT (day) DO UPDATE SET count = count + 1 WHERE count < ?2 RETURNING count`,
+    )
+    .bind(day, limits.total)
+    .first();
+  if (all) return "ok";
+  // The request won't be made, so give it back to the person.
+  await db.prepare("UPDATE ai_usage SET count = count - 1 WHERE user_id = ? AND day = ? AND count > 0").bind(userId, day).run();
+  return "app_limit";
 }
 
 ai.post("/plan", async (c) => {
@@ -170,8 +213,13 @@ ai.post("/plan", async (c) => {
     }
   }
 
-  if ((await countUsage(c, user.id)) > DAILY_AI_LIMIT) {
-    return c.json<ApiError>({ error: `You've used today's ${DAILY_AI_LIMIT} AI plans. Try again tomorrow.`, code: "ai_limit" }, 429);
+  const usage = await takeAiRequest(c.env, user.id);
+  if (usage !== "ok") {
+    const error =
+      usage === "user_limit"
+        ? `You've used today's ${aiLimits(c.env).user} AI plans. Try again tomorrow.`
+        : "The app has reached its limit of AI plans for today. Try again tomorrow.";
+    return c.json<ApiError>({ error, code: "ai_limit" }, 429);
   }
 
   const warnings: string[] = [];
