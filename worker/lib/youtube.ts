@@ -18,20 +18,6 @@ export interface Playlist {
 
 export const MAX_VIDEOS = 200;
 
-/** The playlist id from a YouTube URL (or a bare id), or null. */
-export function playlistIdFrom(input: string): string | null {
-  const s = input.trim();
-  if (/^[A-Za-z0-9_-]{10,64}$/.test(s)) return s;
-  try {
-    const u = new URL(s);
-    if (!/(^|\.)youtube\.com$|(^|\.)youtu\.be$/.test(u.hostname)) return null;
-    const id = u.searchParams.get("list");
-    return id && /^[A-Za-z0-9_-]{10,64}$/.test(id) ? id : null;
-  } catch {
-    return null;
-  }
-}
-
 export function videoUrl(videoId: string, playlistId?: string) {
   return `https://www.youtube.com/watch?v=${encodeURIComponent(videoId)}${playlistId ? `&list=${encodeURIComponent(playlistId)}` : ""}`;
 }

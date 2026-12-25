@@ -7,6 +7,7 @@ import { SUBJECT_COLORS } from "../../shared/schemas";
 import {
   MAX_PLAN_TASKS,
   minutesPerStudyDay,
+  playlistIdFrom,
   planRequest,
   planSave,
   scheduleTasks,
@@ -21,7 +22,7 @@ import {
 import { daysBetween } from "../../shared/schedule";
 import type { AppEnv } from "../types";
 import { GeminiError, generateJson, geminiModel } from "../lib/gemini";
-import { fetchPlaylist, playlistIdFrom, videoUrl, type Playlist } from "../lib/youtube";
+import { fetchPlaylist, videoUrl, type Playlist } from "../lib/youtube";
 import { parseJson } from "../lib/validate";
 
 /** Daily limits (UTC days). Override with AI_DAILY_LIMIT and AI_DAILY_LIMIT_TOTAL. */
@@ -205,13 +206,7 @@ ai.post("/plan", async (c) => {
   const user = c.get("user");
   if (!c.env.GEMINI_API_KEY) return c.json<ApiError>({ error: "The AI assistant isn't set up yet (GEMINI_API_KEY is missing).", code: "ai_disabled" }, 503);
 
-  let playlistId: string | null = null;
-  if (r.playlist_url) {
-    playlistId = playlistIdFrom(r.playlist_url);
-    if (!playlistId) {
-      return c.json({ error: "Invalid request", issues: [{ path: "playlist_url", message: "Paste a YouTube playlist link (it contains list=…)" }] }, 400);
-    }
-  }
+  const playlistId = r.playlist_url ? playlistIdFrom(r.playlist_url) : null; // planRequest has checked the link
 
   const usage = await takeAiRequest(c.env, user.id);
   if (usage !== "ok") {

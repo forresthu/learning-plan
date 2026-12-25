@@ -18,13 +18,30 @@ const optionalShort = (max: number) =>
     .transform((s) => (s === "" ? undefined : s))
     .optional();
 
+/** The playlist id from a YouTube URL (or a bare id), or null. */
+export function playlistIdFrom(input: string): string | null {
+  const s = input.trim();
+  if (/^[A-Za-z0-9_-]{10,64}$/.test(s)) return s;
+  try {
+    // Links are often pasted without https://.
+    const u = new URL(/^https?:\/\//i.test(s) ? s : `https://${s}`);
+    if (!/(^|\.)youtube\.com$|(^|\.)youtu\.be$/.test(u.hostname)) return null;
+    const id = u.searchParams.get("list");
+    return id && /^[A-Za-z0-9_-]{10,64}$/.test(id) ? id : null;
+  } catch {
+    return null;
+  }
+}
+
 /** What the user fills in on the "Create with AI" form. */
 export const planRequest = z
   .object({
     subject: z.string().trim().min(1, "Tell the assistant what you want to learn").max(200),
     level: z.enum(PLAN_LEVELS).optional(),
     goal: optionalShort(300), // exam or goal, e.g. "AP Biology exam, score 5"
-    playlist_url: optionalShort(500),
+    playlist_url: optionalShort(500).refine((s) => !s || playlistIdFrom(s) !== null, {
+      message: "Paste a YouTube playlist link (it contains list=…). Links to a single video or channel don't work.",
+    }),
     textbook: optionalShort(300),
     notes: optionalShort(2000), // anything else: focus areas, what they already know
     start_date: isoDate,

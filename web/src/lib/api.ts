@@ -1,4 +1,4 @@
-import type { ApiError } from "../../../shared/types";
+import type { ApiError, ValidationError } from "../../../shared/types";
 
 export class ApiRequestError extends Error {
   constructor(
@@ -29,8 +29,10 @@ export async function api<T>(path: string, init: RequestInit & { json?: unknown 
     );
   }
   if (!res.ok) {
-    const body = (await res.json().catch(() => null)) as ApiError | null;
-    throw new ApiRequestError(res.status, body?.error ?? res.statusText, body?.code);
+    const body = (await res.json().catch(() => null)) as (ApiError & Partial<ValidationError>) | null;
+    // Validation errors say what is wrong in `issues`; "Invalid request" alone doesn't help anyone.
+    const issues = [...new Set(body?.issues?.map((i) => i.message))].join(" ");
+    throw new ApiRequestError(res.status, issues || (body?.error ?? res.statusText), body?.code);
   }
   return (res.status === 204 ? undefined : await res.json()) as T;
 }
