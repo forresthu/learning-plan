@@ -1,9 +1,10 @@
 // Learning materials: web links and Google Drive files, for a task (linked materials) or a subject (its library).
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { materialCreate } from "../../../shared/schemas";
 import type { Material } from "../../../shared/types";
 import { isDriveReauth } from "../lib/api";
 import { loginUrl } from "../lib/auth";
+import { canReadClipboard, imagesFromPaste, readClipboardImages } from "../lib/clipboard";
 import { getDriveFolder, pickFromDrive, UploadCancelled, uploadToDrive } from "../lib/drive";
 import {
   useCreateMaterial,
@@ -136,6 +137,30 @@ export default function Materials({ subjectId, taskId, readOnly = false }: { sub
     }
   }
 
+  // Ctrl+V anywhere in an open task adds the image to its materials. Only for tasks: the subject's library can be on
+  // the page behind the task, and one paste must not upload twice.
+  const canPaste = Boolean(taskId) && !readOnly;
+  useEffect(() => {
+    if (!canPaste) return;
+    const onPaste = (e: ClipboardEvent) => {
+      const images = imagesFromPaste(e);
+      if (images.length === 0) return;
+      e.preventDefault();
+      void uploadFiles(images);
+    };
+    document.addEventListener("paste", onPaste);
+    return () => document.removeEventListener("paste", onPaste);
+  });
+
+  async function pasteImage() {
+    setError(null);
+    try {
+      await uploadFiles(await readClipboardImages());
+    } catch (e) {
+      setError(e);
+    }
+  }
+
   async function pick() {
     if (!driveConfig) return;
     setError(null);
@@ -208,6 +233,11 @@ export default function Materials({ subjectId, taskId, readOnly = false }: { sub
             <Button className="px-3 py-1.5" onClick={() => fileInput.current?.click()}>
               ⏫ Upload
             </Button>
+            {canPaste && canReadClipboard() && (
+              <Button className="px-3 py-1.5" onClick={() => void pasteImage()} title="Or press Ctrl+V (⌘V on a Mac) anywhere in the task">
+                📋 Paste image
+              </Button>
+            )}
             {driveConfig?.picker && (
               <Button className="px-3 py-1.5" onClick={() => void pick()} disabled={create.isPending}>
                 From Drive
