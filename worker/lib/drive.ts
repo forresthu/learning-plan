@@ -120,6 +120,16 @@ export function getFile(env: Env, userId: string, fileId: string): Promise<Drive
   return driveJson<DriveFile>(env, userId, `/files/${encodeURIComponent(fileId)}?fields=${FILE_FIELDS}&supportsAllDrives=true`);
 }
 
+/** The file's contents, as a response to stream onwards. */
+export async function downloadFile(env: Env, userId: string, fileId: string): Promise<Response> {
+  const res = await driveFetch(env, userId, `/files/${encodeURIComponent(fileId)}?alt=media&supportsAllDrives=true`);
+  if (!res.ok) {
+    console.error("drive: download failed", res.status, (await res.text()).slice(0, 300));
+    throw new DriveError(res.status === 404 ? 404 : 502, res.status === 404 ? "File not found in Google Drive" : "Google Drive request failed");
+  }
+  return res;
+}
+
 export async function trashFile(env: Env, userId: string, fileId: string): Promise<void> {
   await driveJson(env, userId, `/files/${encodeURIComponent(fileId)}?fields=id&supportsAllDrives=true`, {
     method: "PATCH",

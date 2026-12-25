@@ -1,6 +1,6 @@
 // Learning materials: web links and Google Drive files, for a task (linked materials) or a subject (its library).
 import { useEffect, useRef, useState } from "react";
-import { materialCreate } from "../../../shared/schemas";
+import { INLINE_IMAGE_TYPES, materialCreate } from "../../../shared/schemas";
 import type { Material } from "../../../shared/types";
 import { isDriveReauth } from "../lib/api";
 import { loginUrl } from "../lib/auth";
@@ -51,6 +51,9 @@ export function formatBytes(n: number): string {
   return `${v < 10 ? v.toFixed(1) : Math.round(v)} ${units[i]}`;
 }
 
+/** Whether notes can show it. */
+const canInsert = (m: Material) => m.drive_file_id !== null && INLINE_IMAGE_TYPES.includes(m.mime_type ?? "");
+
 function materialMeta(m: Material): string {
   if (m.kind === "link" && m.url) {
     try {
@@ -77,7 +80,18 @@ function ReconnectDrive() {
  * With `taskId`: materials linked to that task (adding one also links it).
  * Without: the whole library of the subject.
  */
-export default function Materials({ subjectId, taskId, readOnly = false }: { subjectId: string; taskId?: string; readOnly?: boolean }) {
+export default function Materials({
+  subjectId,
+  taskId,
+  readOnly = false,
+  onInsertImage,
+}: {
+  subjectId: string;
+  taskId?: string;
+  readOnly?: boolean;
+  /** Puts an image in the task's notes. */
+  onInsertImage?: (m: Material) => void;
+}) {
   const listQ = useMaterials(taskId ? { task: taskId } : { subject: subjectId });
   const libraryQ = useMaterials({ subject: subjectId }, Boolean(taskId));
   const { data: driveConfig } = useDriveConfig();
@@ -98,7 +112,7 @@ export default function Materials({ subjectId, taskId, readOnly = false }: { sub
     setUploads((us) => us.map((u) => (u.key === key ? { ...u, ...patch } : u)));
   }
 
-  async function uploadFiles(files: File[]) {
+  async function uploadFiles(files: File[], intoNotes = false) {
     if (files.length === 0) return;
     setError(null);
     const batch: Upload[] = files.map((f) => ({
@@ -122,7 +136,8 @@ export default function Materials({ subjectId, taskId, readOnly = false }: { sub
       if (u.controller.signal.aborted) continue;
       try {
         const f = await uploadToDrive(file, folderId, (p) => patchUpload(u.key, { progress: p }), u.controller.signal);
-        await create.mutateAsync({ kind: "drive_file", drive_file_id: f.id, subject_id: subjectId, task_id: taskId });
+        const m = await create.mutateAsync({ kind: "drive_file", drive_file_id: f.id, subject_id: subjectId, task_id: taskId });
+        if (intoNotes && canInsert(m)) onInsertImage?.(m);
         setUploads((us) => us.filter((x) => x.key !== u.key));
       } catch (e) {
         if (e instanceof UploadCancelled) {
@@ -137,7 +152,7 @@ export default function Materials({ subjectId, taskId, readOnly = false }: { sub
     }
   }
 
-  // Ctrl+V anywhere in an open task adds the image to its materials. Only for tasks: the subject's library can be on
+  // Ctrl+V anywhere in an open task adds the image to its materials, and to the notes if that's where it was pasted. Only for tasks: the subject's library can be on
   // the page behind the task, and one paste must not upload twice.
   const canPaste = Boolean(taskId) && !readOnly;
   useEffect(() => {
@@ -146,7 +161,7 @@ export default function Materials({ subjectId, taskId, readOnly = false }: { sub
       const images = imagesFromPaste(e);
       if (images.length === 0) return;
       e.preventDefault();
-      void uploadFiles(images);
+      void uploadFiles(images, e.target instanceof HTMLTextAreaElement);
     };
     document.addEventListener("paste", onPaste);
     return () => document.removeEventListener("paste", onPaste);
@@ -191,6 +206,7 @@ export default function Materials({ subjectId, taskId, readOnly = false }: { sub
               taskId={taskId}
               readOnly={readOnly}
               onUnlink={taskId ? () => link.mutate({ taskId, materialId: m.id, link: false }) : undefined}
+              onInsert={onInsertImage && canInsert(m) ? () => onInsertImage(m) : undefined}
               onError={setError}
             />
           ))}
@@ -357,12 +373,14 @@ function MaterialRow({
   taskId,
   readOnly,
   onUnlink,
+  onInsert,
   onError,
 }: {
   material: Material;
   taskId?: string;
   readOnly: boolean;
   onUnlink?: () => void;
+  onInsert?: () => void;
   onError: (e: unknown) => void;
 }) {
   const update = useUpdateMaterial();
@@ -426,6 +444,17 @@ function MaterialRow({
         </div>
         {!readOnly && !renaming && !confirming && (
           <div className="flex shrink-0 items-center">
+            {onInsert && (
+              <button
+                type="button"
+                title="Show this image in the notes"
+                aria-label={`Add ${m.title} to notes`}
+                className="rounded px-2 py-1.5 text-xs font-medium text-indigo-600 hover:bg-indigo-50"
+                onClick={onInsert}
+              >
+                Add to notes
+              </button>
+            )}
             <button
               type="button"
               title="Rename"

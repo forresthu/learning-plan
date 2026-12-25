@@ -1,8 +1,8 @@
 import { Hono } from "hono";
 import type { ApiError, Material } from "../../shared/types";
-import { materialCreate, materialListQuery, materialUpdate } from "../../shared/schemas";
+import { INLINE_IMAGE_TYPES, materialCreate, materialListQuery, materialUpdate } from "../../shared/schemas";
 import type { AppEnv } from "../types";
-import { DriveError, getFile, trashFile } from "../lib/drive";
+import { downloadFile, DriveError, getFile, trashFile } from "../lib/drive";
 import { nowIso, parseJson, parseValue, updateClause } from "../lib/validate";
 import { driveErrorResponse } from "./drive";
 
@@ -107,6 +107,27 @@ materials.post("/", async (c) => {
   }
   await db.batch(statements);
   return c.json<Material>((await getMaterial(db, id, user.id))!, 201);
+});
+
+/** The picture itself, for images used in notes: ![title](/api/materials/<id>/image). Only its owner can load it. */
+materials.get("/:id/image", async (c) => {
+  const user = c.get("user");
+  const m = await getMaterial(c.env.DB, c.req.param("id"), user.id);
+  if (!m?.drive_file_id || !INLINE_IMAGE_TYPES.includes(m.mime_type ?? "")) return c.json<ApiError>({ error: "Image not found" }, 404);
+  try {
+    const res = await downloadFile(c.env, user.id, m.drive_file_id);
+    return new Response(res.body, {
+      headers: {
+        "content-type": m.mime_type!,
+        "cache-control": "private, max-age=3600",
+        // It is the user's file on our origin: never let it run as a page.
+        "content-security-policy": "default-src 'none'; sandbox",
+        "x-content-type-options": "nosniff",
+      },
+    });
+  } catch (e) {
+    return driveErrorResponse(c, e);
+  }
 });
 
 materials.patch("/:id", async (c) => {

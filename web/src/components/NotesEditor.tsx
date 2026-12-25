@@ -17,6 +17,7 @@ const HELP = [
   ["# Heading", "Heading"],
   ["- item  /  1. item  /  - [ ] todo", "Lists"],
   ["[text](https://…)", "Link"],
+  ["![name](https://…)", "Image (or paste one)"],
   ["`code`", "Inline code"],
   ["```python\\n…\\n```", "Code block (with language)"],
   ["$E = mc^2$", "Inline math"],

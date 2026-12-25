@@ -1,7 +1,8 @@
-import { useState, type FormEvent } from "react";
+import { useRef, useState, type FormEvent } from "react";
+import { flushSync } from "react-dom";
 import { Link } from "react-router";
 import { taskCreate, TASK_STATUSES, type TaskStatus } from "../../../shared/schemas";
-import type { Task } from "../../../shared/types";
+import type { Material, Task } from "../../../shared/types";
 import { addDays, formatDate, useToday } from "../lib/dates";
 import { useCreateTask, useDeleteTask, useSubjects, useUpdateTask } from "../lib/queries";
 import Materials from "./Materials";
@@ -99,6 +100,27 @@ function TaskForm({
   const update = useUpdateTask();
   const remove = useDeleteTask();
   const saving = create.isPending || update.isPending;
+
+  // Where the cursor last was in the notes; null if they haven't been touched. Images go there, or else at the end.
+  const notesCursor = useRef<number | null>(null);
+  const latestNotes = useRef(notes);
+  latestNotes.current = notes;
+
+  function insertImage(m: Material) {
+    const text = latestNotes.current;
+    const editor = document.getElementById("task-notes");
+    const typing = editor instanceof HTMLTextAreaElement && editor === document.activeElement;
+    const at = Math.min((typing ? editor.selectionEnd : notesCursor.current) ?? text.length, text.length);
+    const before = text.slice(0, at);
+    const after = text.slice(at);
+    const image = `![${m.title.replace(/[[\]\\]/g, "")}](/api/materials/${m.id}/image)`;
+    const start = before + (before && !before.endsWith("\n") ? "\n\n" : "") + image + "\n\n".slice(after.match(/^\n{0,2}/)![0].length);
+    latestNotes.current = start + after;
+    notesCursor.current = start.length;
+    // Changing the text moves the cursor to the end; put it back after the image, before the next image or keystroke.
+    flushSync(() => setNotes(start + after));
+    if (typing) editor.setSelectionRange(start.length, start.length);
+  }
 
   async function submit(e: FormEvent) {
     e.preventDefault();
@@ -229,7 +251,12 @@ function TaskForm({
       </div>
 
       <div className="lg:flex lg:min-h-0 lg:flex-col">
-      <div className="mb-4 lg:flex lg:min-h-0 lg:flex-1 lg:flex-col">
+      <div
+        className="mb-4 lg:flex lg:min-h-0 lg:flex-1 lg:flex-col"
+        onSelect={(e) => {
+          if (e.target instanceof HTMLTextAreaElement) notesCursor.current = e.target.selectionEnd;
+        }}
+      >
         <label htmlFor="task-notes" className="mb-1 block text-sm font-medium text-slate-700">
           Notes
         </label>
@@ -240,7 +267,7 @@ function TaskForm({
       <div className="mb-4 lg:max-h-56 lg:shrink-0 lg:overflow-y-auto">
         <span className="mb-1 block text-sm font-medium text-slate-700">Materials</span>
         {task ? (
-          <Materials subjectId={task.subject_id} taskId={task.id} />
+          <Materials subjectId={task.subject_id} taskId={task.id} onInsertImage={insertImage} />
         ) : (
           <p className="text-sm text-slate-500">Add the task first, then attach links and files.</p>
         )}
