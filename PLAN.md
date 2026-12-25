@@ -161,7 +161,7 @@ Bottom tab bar on mobile, sidebar on desktop:
 1. **Today (home):** overdue (red), due today, at risk, quick "✓ done" checkboxes, and a "Reschedule overdue →" button.
 2. **Calendar:** month / week / agenda. Agenda is the default on phones. Tasks are coloured by subject; overdue ones get a red outline. Drag-and-drop (or long-press then pick a date on mobile) to reassign the date. Tap an empty day to quick-add.
 3. **Subjects:** cards with a progress ring, overdue count and target date. Inside a subject: task list grouped by week or status, materials library, notes.
-4. **Task detail sheet:** bottom sheet on mobile. Title, subject, dates, estimate, notes (Markdown), status, linked materials (open, upload, paste an image, pick from Drive, add link).
+4. **Task detail sheet:** bottom sheet on mobile. Title, subject, dates, estimate, notes (Markdown, can fill the screen), status, linked materials (open, upload, paste an image, pick from Drive, add link).
 5. **Search:** one search box (also in the header) with results grouped by Subjects / Tasks / Materials and filter chips.
 6. **Settings:** timezone, Drive folder, export, sign out.
 

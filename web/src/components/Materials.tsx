@@ -85,12 +85,15 @@ export default function Materials({
   taskId,
   readOnly = false,
   onInsertImage,
+  onUploadStatus,
 }: {
   subjectId: string;
   taskId?: string;
   readOnly?: boolean;
   /** Puts an image in the task's notes. */
   onInsertImage?: (m: Material) => void;
+  /** Uploads in progress or failed, in a few words, for when this list is covered by full-screen notes. */
+  onUploadStatus?: (status: string | null) => void;
 }) {
   const listQ = useMaterials(taskId ? { task: taskId } : { subject: subjectId });
   const libraryQ = useMaterials({ subject: subjectId }, Boolean(taskId));
@@ -107,6 +110,14 @@ export default function Materials({
   const linkedIds = new Set(materials.map((m) => m.id));
   const unlinked = (libraryQ.data ?? []).filter((m) => !linkedIds.has(m.id));
   const reauth = isDriveReauth(error);
+
+  const uploadStatus =
+    error || uploads.some((u) => u.error)
+      ? "Something went wrong in Materials. Exit full screen for details."
+      : uploads.length > 0
+        ? `Uploading ${uploads.length === 1 ? uploads[0].name : `${uploads.length} files`}…`
+        : null;
+  useEffect(() => onUploadStatus?.(uploadStatus), [onUploadStatus, uploadStatus]);
 
   function patchUpload(key: string, patch: Partial<Upload>) {
     setUploads((us) => us.map((u) => (u.key === key ? { ...u, ...patch } : u)));

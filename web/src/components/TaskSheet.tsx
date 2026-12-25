@@ -93,6 +93,7 @@ function TaskForm({
   const [dueDate, setDueDate] = useState(task?.due_date ?? defaultDueDate ?? "");
   const [estimate, setEstimate] = useState(task?.estimate_minutes?.toString() ?? "");
   const [notes, setNotes] = useState(task?.notes ?? "");
+  const [uploadStatus, setUploadStatus] = useState<string | null>(null);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [confirmDelete, setConfirmDelete] = useState(false);
 
@@ -260,14 +261,14 @@ function TaskForm({
         <label htmlFor="task-notes" className="mb-1 block text-sm font-medium text-slate-700">
           Notes
         </label>
-        <NotesEditor id="task-notes" value={notes} onChange={setNotes} startInPreview={!!task} fill />
+        <NotesEditor id="task-notes" value={notes} onChange={setNotes} startInPreview={!!task} fill status={uploadStatus} />
         {errors.notes && <span className="mt-1 block text-xs text-red-600">{errors.notes}</span>}
       </div>
 
       <div className="mb-4 lg:max-h-56 lg:shrink-0 lg:overflow-y-auto">
         <span className="mb-1 block text-sm font-medium text-slate-700">Materials</span>
         {task ? (
-          <Materials subjectId={task.subject_id} taskId={task.id} onInsertImage={insertImage} />
+          <Materials subjectId={task.subject_id} taskId={task.id} onInsertImage={insertImage} onUploadStatus={setUploadStatus} />
         ) : (
           <p className="text-sm text-slate-500">Add the task first, then attach links and files.</p>
         )}

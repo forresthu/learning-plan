@@ -1,5 +1,5 @@
 // Markdown notes field with Write / Preview tabs. The renderer is loaded only when a preview is shown.
-import { lazy, Suspense, useState } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import { Textarea } from "./ui";
 
 const Markdown = lazy(() => import("./Markdown"));
@@ -35,6 +35,7 @@ export default function NotesEditor({
   id,
   startInPreview = false,
   fill = false,
+  status,
   placeholder = "Details, page numbers, links… Markdown, math ($x^2$) and ``` code blocks work.",
 }: {
   value: string;
@@ -43,6 +44,8 @@ export default function NotesEditor({
   startInPreview?: boolean;
   /** Desktop: grow to fill the parent's height (the parent must be a flex column). */
   fill?: boolean;
+  /** Shown in full screen, where the rest of the form (e.g. an image upload's progress) is covered. */
+  status?: string | null;
   placeholder?: string;
 }) {
   // Desktop users who chose "Split" get it again next time.
@@ -55,6 +58,20 @@ export default function NotesEditor({
     if (isDesktop()) localStorage.setItem(SPLIT_KEY, m === "split" ? "1" : "0");
   };
   const [help, setHelp] = useState(false);
+  const [full, setFull] = useState(false);
+
+  // In full screen, Escape only leaves full screen. Capture it before the dialog's own handler, which would
+  // close the task and lose unsaved notes.
+  useEffect(() => {
+    if (!full) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      e.stopPropagation();
+      if (!e.isComposing) setFull(false);
+    };
+    window.addEventListener("keydown", onKey, true);
+    return () => window.removeEventListener("keydown", onKey, true);
+  }, [full]);
 
   const tab = (m: Mode, label: string, extra = "") => (
     <button
@@ -68,28 +85,53 @@ export default function NotesEditor({
     </button>
   );
 
-  const grow = fill ? "lg:min-h-0 lg:flex-1" : "";
+  // Full screen fills the height at every width; `fill` only on desktop.
+  const column = full ? "flex min-h-0 flex-1 flex-col" : fill ? "lg:flex lg:min-h-0 lg:flex-1 lg:flex-col" : "";
+  const grow = full ? "min-h-0 flex-1" : fill ? "lg:min-h-0 lg:flex-1" : "";
   const showWrite = mode !== "preview";
   const body =
     mode === "split"
-      ? `lg:grid lg:grid-cols-2 lg:gap-3 ${fill ? "lg:min-h-0 lg:flex-1" : ""}`
-      : fill
-        ? "lg:flex lg:min-h-0 lg:flex-1 lg:flex-col"
-        : "";
+      ? `${full ? "flex flex-col" : ""} lg:grid lg:grid-cols-2 lg:gap-3 ${full || fill ? "lg:grid-rows-[minmax(0,1fr)]" : ""} ${grow}`
+      : column;
   const showPreview = mode !== "write";
 
   return (
-    <div className={fill ? "lg:flex lg:min-h-0 lg:flex-1 lg:flex-col" : ""}>
+    // Full screen restyles this same element, so the text field keeps its cursor, scroll and undo history.
+    <div
+      className={
+        full
+          ? "fixed inset-0 z-[60] flex flex-col bg-white px-4 pt-[max(0.75rem,env(safe-area-inset-top))] pb-[max(0.75rem,env(safe-area-inset-bottom))] lg:px-6"
+          : column
+      }
+    >
       <div className="mb-1.5 flex shrink-0 items-center justify-between gap-2">
         <div role="tablist" aria-label="Notes view" className="inline-flex rounded-lg bg-slate-100 p-0.5">
           {tab("write", "Write")}
           {tab("preview", "Preview")}
           {tab("split", "Split", "hidden lg:inline-block")}
         </div>
-        <button type="button" onClick={() => setHelp((h) => !h)} className="text-xs text-slate-500 hover:text-slate-700" aria-expanded={help}>
-          Markdown help
-        </button>
+        <div className="flex shrink-0 items-center gap-3">
+          <button type="button" onClick={() => setHelp((h) => !h)} className="text-xs text-slate-500 hover:text-slate-700" aria-expanded={help}>
+            Markdown help
+          </button>
+          <button
+            type="button"
+            // Keep the cursor in the notes.
+            onMouseDown={(e) => e.preventDefault()}
+            onClick={() => setFull((f) => !f)}
+            className="rounded-md px-2 py-1 text-xs font-medium text-slate-600 hover:bg-slate-100"
+            title={full ? "Exit full screen (Esc)" : "Expand notes to full screen"}
+          >
+            {full ? "Exit full screen" : "⛶ Full screen"}
+          </button>
+        </div>
       </div>
+
+      {full && status && (
+        <p role="status" className="mb-1.5 shrink-0 text-xs text-slate-600">
+          {status}
+        </p>
+      )}
 
       {help && (
         <div className="mb-2 max-h-56 shrink-0 overflow-y-auto rounded-lg bg-slate-50">
@@ -115,17 +157,19 @@ export default function NotesEditor({
             rows={Math.min(16, Math.max(5, value.split("\n").length + 1))}
             placeholder={placeholder}
             spellCheck
-            className={`font-mono leading-relaxed ${fill ? "lg:h-full lg:min-h-0 lg:flex-1 lg:resize-none" : ""}`}
+            className={`font-mono leading-relaxed ${full ? "min-h-0 flex-1 resize-none lg:h-full" : fill ? "lg:h-full lg:min-h-0 lg:flex-1 lg:resize-none" : ""}`}
           />
         )}
         {showPreview && (
           <div
-            className={`min-h-24 cursor-text overflow-y-auto rounded-lg border border-slate-200 bg-white px-3 py-2 ${grow} ${fill ? "lg:h-full" : ""} ${mode === "split" ? "hidden lg:block" : ""}`}
+            className={`min-h-24 cursor-text overflow-y-auto rounded-lg border border-slate-200 bg-white px-3 py-2 ${grow} ${full || fill ? "lg:h-full" : ""} ${mode === "split" ? "hidden lg:block" : ""}`}
             onDoubleClick={() => mode === "preview" && setMode("write")}
             title={mode === "preview" ? "Double-click to edit" : undefined}
             aria-label="Notes preview"
           >
-            {value.trim() ? <MarkdownView text={value} /> : <p className="text-sm text-slate-400">Nothing to preview.</p>}
+            <div className={full ? "mx-auto max-w-4xl" : ""}>
+              {value.trim() ? <MarkdownView text={value} /> : <p className="text-sm text-slate-400">Nothing to preview.</p>}
+            </div>
           </div>
         )}
       </div>
