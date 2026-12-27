@@ -20,6 +20,11 @@ export function loginUrl(returnTo = window.location.pathname + window.location.s
   return `/auth/login?returnTo=${encodeURIComponent(returnTo)}`;
 }
 
+/** Where to go after signing in: a page of this app, but not one that is only for signed-out visitors. */
+export function safeReturnTo(v: string | null, fallback = "/today") {
+  return v && v.startsWith("/") && !v.startsWith("//") && !/^\/(login|about)\b/.test(v) ? v : fallback;
+}
+
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [state, setState] = useState<AuthState>({ status: "loading" });
 

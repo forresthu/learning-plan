@@ -2,7 +2,7 @@ import { lazy, Suspense } from "react";
 import { Navigate, Route, Routes } from "react-router";
 import Layout from "./components/Layout";
 import RequireAuth from "./components/RequireAuth";
-import About from "./pages/About";
+import About, { Landing } from "./pages/About";
 import Login from "./pages/Login";
 import Placeholder from "./pages/Placeholder";
 import Settings from "./pages/Settings";
@@ -19,6 +19,7 @@ export default function App() {
   return (
     <Routes>
       <Route path="login" element={<Login />} />
+      <Route path="about" element={<Landing />} />
       <Route element={<RequireAuth />}>
         <Route element={<Layout />}>
           <Route index element={<Navigate to="/today" replace />} />

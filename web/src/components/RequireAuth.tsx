@@ -21,7 +21,7 @@ export default function RequireAuth() {
   }
   if (state.status === "signedOut") {
     const returnTo = location.pathname + location.search;
-    return <Navigate to={`/login?returnTo=${encodeURIComponent(returnTo)}`} replace />;
+    return <Navigate to={`/about?returnTo=${encodeURIComponent(returnTo)}`} replace />;
   }
   return <Outlet />;
 }
