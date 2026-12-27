@@ -11,6 +11,7 @@ import { drive } from "./routes/drive";
 import { search } from "./routes/search";
 import { data } from "./routes/data";
 import { ai } from "./routes/ai";
+import { video } from "./routes/video";
 import { runScheduledBackups } from "./lib/backup";
 import { deleteAccount } from "./lib/account";
 import { maxUsers, signupOpen } from "./lib/signup";
@@ -63,6 +64,7 @@ app.use("/auth/logout", async (c, next) => {
   await next();
 });
 app.route("/auth", auth);
+app.get("/assets/:file{.+\\.mp4}", video);
 
 // --- Signed-in API ---------------------------------------------------------
 const api = new Hono<AppEnv>();
@@ -121,7 +123,7 @@ api.route("/", data);
 
 app.route("/api", api);
 
-// Only /api/* and /auth/* reach the Worker (see run_worker_first); everything else is the SPA.
+// Only /api/*, /auth/* and videos reach the Worker (see run_worker_first); everything else is the SPA.
 app.notFound((c) => c.json<ApiError>({ error: "Not found" }, 404));
 
 app.onError((err, c) => {

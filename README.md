@@ -51,6 +51,7 @@ npm run deploy    # build, apply remote migrations, deploy
 ```
 
 The app is served at `https://learning-plan.<your-subdomain>.workers.dev`.
+If yours has another address, change `SITE_URL` in `scripts/prerender.mjs`: search engines and link previews use it.
 
 ### Continuous deployment (GitHub Actions)
 `.github/workflows/deploy.yml` builds every push and PR, and deploys pushes to `main`.

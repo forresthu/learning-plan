@@ -39,6 +39,7 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
   if (url.pathname.startsWith("/auth/")) return;
+  if (url.pathname.endsWith(".mp4")) return; // big, and players ask for it in pieces
 
   if (req.mode === "navigate") {
     event.respondWith(
