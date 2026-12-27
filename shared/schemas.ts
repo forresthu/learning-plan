@@ -121,6 +121,9 @@ export const materialCreate = z.discriminatedUnion("kind", [
   z.object({ kind: z.literal("drive_file"), drive_file_id: z.string().min(1).max(200), ...materialCommon }),
 ]);
 
+/** Drive images that every browser can show, so they can be used in notes. SVG is left out: it can contain scripts. */
+export const INLINE_IMAGE_TYPES: readonly string[] = ["image/png", "image/jpeg", "image/gif", "image/webp", "image/avif", "image/bmp"];
+
 export const materialUpdate = z.object({
   title: z.string().trim().min(1, "Title is required").max(200).optional(),
   description: optionalText(2000),

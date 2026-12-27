@@ -3,6 +3,10 @@
 Personal learning planner: subjects, tasks, a calendar and progress tracking. Google sign-in, attachments in Google Drive.
 It runs on the Cloudflare free tier (Workers + D1). See [PLAN.md](PLAN.md) for the architecture and milestones.
 
+[![Watch the 46-second Learning Plan video (with sound)](promo/promo-preview.jpg)](promo/learning-plan-promo-voiced.mp4)
+
+*▶ [Watch the video](promo/learning-plan-promo-voiced.mp4) (46 seconds, with sound): planning with AI, taking notes, and keeping plans, materials and notes in one place. It uses sample data.*
+
 ## Stack
 - **Web:** React + TypeScript + Vite + Tailwind CSS (`web/`)
 - **API:** Cloudflare Worker with Hono (`worker/`)

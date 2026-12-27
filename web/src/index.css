@@ -64,6 +64,8 @@ body {
 .md a { color: #4f46e5; text-decoration: underline; text-underline-offset: 2px; }
 .md strong { font-weight: 600; }
 .md blockquote { border-left: 3px solid #cbd5e1; padding-left: 0.8em; color: #475569; }
+.md img { max-width: 100%; height: auto; margin: 0.6em 0; border-radius: 8px; }
+.md .md-image-missing { color: #64748b; font-size: 0.9em; }
 .md hr { border: 0; border-top: 1px solid #e2e8f0; margin: 1em 0; }
 .md code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.85em; }
 .md :not(pre) > code { background: #f1f5f9; border-radius: 4px; padding: 0.1em 0.35em; }

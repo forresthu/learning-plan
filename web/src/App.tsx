@@ -2,6 +2,7 @@ import { lazy, Suspense } from "react";
 import { Navigate, Route, Routes } from "react-router";
 import Layout from "./components/Layout";
 import RequireAuth from "./components/RequireAuth";
+import About from "./pages/About";
 import Login from "./pages/Login";
 import Placeholder from "./pages/Placeholder";
 import Settings from "./pages/Settings";
@@ -35,6 +36,7 @@ export default function App() {
           <Route path="plan/new" element={<AiPlanner />} />
           <Route path="search" element={<Search />} />
           <Route path="settings" element={<Settings />} />
+          <Route path="settings/about" element={<About />} />
           <Route path="*" element={<Placeholder title="Not found" note="That page doesn't exist." />} />
         </Route>
       </Route>
