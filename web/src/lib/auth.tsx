@@ -8,6 +8,16 @@ type AuthState =
   | { status: "signedIn"; user: Me }
   | { status: "error"; message: string };
 
+/** Remembers on this device that someone is signed in, so the landing page isn't shown to them while that is checked. */
+const SIGNED_IN_KEY = "lp_signed_in";
+export function wasSignedIn() {
+  try {
+    return localStorage.getItem(SIGNED_IN_KEY) === "1";
+  } catch {
+    return false; // storage is blocked, or this is the build
+  }
+}
+
 interface AuthContextValue {
   state: AuthState;
   signOut: () => Promise<void>;
@@ -53,6 +63,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     void refresh();
   }, [refresh]);
+
+  useEffect(() => {
+    try {
+      if (state.status === "signedIn") localStorage.setItem(SIGNED_IN_KEY, "1");
+      else if (state.status === "signedOut") localStorage.removeItem(SIGNED_IN_KEY);
+    } catch {
+      // Storage is blocked; only the first view is affected.
+    }
+  }, [state.status]);
 
   return <AuthContext.Provider value={{ state, signOut, refresh }}>{children}</AuthContext.Provider>;
 }

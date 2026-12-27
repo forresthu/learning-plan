@@ -4,10 +4,10 @@ import tailwindcss from "@tailwindcss/vite";
 
 // Vite builds the React SPA into dist/client, which Wrangler serves as static assets.
 // In dev, API and auth requests are forwarded to `wrangler dev` (Worker + local D1).
-export default defineConfig({
+export default defineConfig(({ isSsrBuild }) => ({
   publicDir: "web/public",
   plugins: [react(), tailwindcss()],
-  build: { outDir: "dist/client", emptyOutDir: true },
+  build: { outDir: "dist/client", emptyOutDir: true, copyPublicDir: !isSsrBuild },
   server: {
     port: 5173,
     proxy: {
@@ -15,4 +15,4 @@ export default defineConfig({
       "/auth": "http://localhost:8787",
     },
   },
-});
+}));

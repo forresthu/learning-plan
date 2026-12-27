@@ -11,11 +11,19 @@
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="Learning" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-    <meta name="description" content="Plan, schedule and track your learning." />
-    <title>Learning Plan</title>
+    <meta name="description" content="Tell the AI what you want to learn and get a day-by-day study plan. Keep your plan, notes and materials together in one place." />
+    <title>Learning Plan: AI study planner with notes and materials</title>
+    <!--seo-->
   </head>
   <body class="bg-slate-50 text-slate-900 antialiased">
-    <div id="root"></div>
+    <div id="root"><!--landing--></div>
+    <script>
+      // The landing page is built into this file for search engines and a faster first view (scripts/prerender.mjs).
+      // This file also serves every other page, and people who are signed in: don't flash it at them.
+      try {
+        if (location.pathname !== "/" || localStorage.getItem("lp_signed_in")) document.getElementById("root").replaceChildren();
+      } catch {}
+    </script>
     <script type="module" src="/web/src/main.tsx"></script>
   </body>
 </html>

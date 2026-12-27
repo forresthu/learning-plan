@@ -56,6 +56,14 @@ export default function Layout() {
   const user = useUser();
   const online = useOnline();
   useSearchShortcut();
+  // The page's own title is written for search results; inside the app the name is enough.
+  useEffect(() => {
+    const title = document.title;
+    document.title = "Learning Plan";
+    return () => {
+      document.title = title;
+    };
+  }, []);
   return (
     <div className="flex h-full flex-col md:flex-row">
       {/* Sidebar (desktop) / bottom tab bar (mobile) */}

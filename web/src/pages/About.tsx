@@ -4,7 +4,8 @@ import LegalLinks from "../components/LegalLinks";
 import PromoVideo from "../components/PromoVideo";
 import { GoogleSignInButton, SignupsClosed } from "../components/SignIn";
 import { Button } from "../components/ui";
-import { loginUrl, safeReturnTo, useAuth } from "../lib/auth";
+import RequireAuth from "../components/RequireAuth";
+import { loginUrl, safeReturnTo, useAuth, wasSignedIn } from "../lib/auth";
 
 const AI_POINTS = [
   ["Breaks big goals into small steps", "Turns a subject, exam, textbook or YouTube playlist into ordered tasks you can finish in one sitting."],
@@ -131,4 +132,13 @@ export function Landing() {
       </main>
     </div>
   );
+}
+
+/** The home address: the landing page for visitors, Today for people who are signed in. */
+export function Home() {
+  const { state } = useAuth();
+  if (state.status === "signedIn") return <Navigate to="/today" replace />;
+  // Someone who was signed in here sees "Loading…" or the connection error instead of the landing page.
+  if (state.status !== "signedOut" && wasSignedIn()) return <RequireAuth />;
+  return <Landing />;
 }
