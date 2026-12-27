@@ -4,6 +4,8 @@ import { existsSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { renderLanding } from "../dist/ssr/prerender.js";
 
 const SITE_URL = "https://learning-plan.learning-plan.workers.dev";
+// Proves to Google Search Console who owns SITE_URL. Keep it: Google checks again from time to time.
+const GOOGLE_VERIFICATION = "_dCNwccXmcKaMrH76qHB6P3YNwPPjNmb3Ainh60pTYc";
 const VIDEO_DATE = "2026-12-26";
 
 const out = new URL("../dist/client/", import.meta.url);
@@ -38,7 +40,8 @@ const data = {
   ],
 };
 
-const seo = `<link rel="canonical" href="${SITE_URL}/" />
+const seo = `<meta name="google-site-verification" content="${GOOGLE_VERIFICATION}" />
+    <link rel="canonical" href="${SITE_URL}/" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Learning Plan" />
     <meta property="og:title" content="${title}" />
