@@ -6,11 +6,12 @@
   "observability": { "enabled": true },
 
   // The React SPA (built by Vite) is served as static assets.
-  // Requests under /api and /auth always go to the Worker first.
+  // Requests under /api and /auth always go to the Worker first; so do videos (see worker/routes/video.ts).
   "assets": {
     "directory": "./dist/client",
+    "binding": "ASSETS",
     "not_found_handling": "single-page-application",
-    "run_worker_first": ["/api/*", "/auth/*"]
+    "run_worker_first": ["/api/*", "/auth/*", "/assets/*.mp4"]
   },
 
   "d1_databases": [

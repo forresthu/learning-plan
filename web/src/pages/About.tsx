@@ -1,5 +1,6 @@
 import { Link, useNavigate } from "react-router";
 import LegalLinks from "../components/LegalLinks";
+import PromoVideo from "../components/PromoVideo";
 import { Button } from "../components/ui";
 
 const AI_POINTS = [
@@ -56,7 +57,8 @@ export default function About() {
       </Link>
       <div className="mt-1 mb-6">
         <h1 className="text-2xl font-semibold">About Learning Plan</h1>
-        <p className="mt-3 text-lg font-medium text-indigo-700">Spend your time learning, not planning.</p>
+        <PromoVideo className="mt-3 mb-5" />
+        <p className="text-lg font-medium text-indigo-700">Spend your time learning, not planning.</p>
         <p className="mt-1 text-slate-600">
           Learning Plan is an AI study assistant. Tell it what you want to learn, your level, your deadline and how much time
           you have, and it drafts a day-by-day plan for you to review.
